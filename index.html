@@ -816,7 +816,7 @@
                     `).join('');
                 });
 
-                socket.on('cutting_start', ({ cards, hakem }) => {
+                socket.on('cutting_start', ({ cards, sequence, hakem }) => {
                     document.getElementById('waiting-room-modal').classList.replace('flex', 'hidden');
                     document.getElementById('game-screen').classList.replace('hidden', 'flex');
                     document.getElementById('hud-room-badge').classList.add('hidden');
@@ -824,29 +824,55 @@
                     const layer = document.getElementById('deal-layer');
                     layer.innerHTML = '';
 
-                    cards.forEach((card, idx) => {
-                        setTimeout(() => {
-                            const slot = document.getElementById(`trick-slot-${idx}`);
-                            if (!slot) return;
-                            slot.innerHTML = `
-                                <div class="card-front ${SUIT_META[card.suit].color} trick-card" style="transform: rotate(0deg);">
-                                    ${buildCardInnerHTML(card, true)}
-                                </div>
-                            `;
-                            sfxDealCard(idx);
-                        }, idx * 350);
-                    });
+                    if (sequence && sequence.length > 0) {
+                        sequence.forEach((item, idx) => {
+                            setTimeout(() => {
+                                const slot = document.getElementById(`trick-slot-${item.seat}`);
+                                if (!slot) return;
+                                slot.innerHTML = `
+                                    <div class="card-front ${SUIT_META[item.card.suit].color} trick-card" style="transform: rotate(0deg);">
+                                        ${buildCardInnerHTML(item.card, true)}
+                                    </div>
+                                `;
+                                sfxDealCard(idx);
+                            }, idx * 250);
+                        });
 
-                    setTimeout(() => {
-                        showToast(hakem === mySeat ? '👑 شما حاکم شدید!' : 'حاکم مشخص شد');
                         setTimeout(() => {
-                            for (let r = 0; r < 4; r++) {
-                                const slot = document.getElementById(`trick-slot-${r}`);
-                                if (slot) slot.innerHTML = '';
-                            }
-                            layer.innerHTML = '';
-                        }, 1200);
-                    }, 4 * 350 + 400);
+                            showToast(hakem === mySeat ? '👑 شما حاکم شدید!' : 'حاکم مشخص شد');
+                            setTimeout(() => {
+                                for (let r = 0; r < 4; r++) {
+                                    const slot = document.getElementById(`trick-slot-${r}`);
+                                    if (slot) slot.innerHTML = '';
+                                }
+                                layer.innerHTML = '';
+                            }, 1200);
+                        }, sequence.length * 250 + 400);
+                    } else {
+                        cards.forEach((card, idx) => {
+                            setTimeout(() => {
+                                const slot = document.getElementById(`trick-slot-${idx}`);
+                                if (!slot) return;
+                                slot.innerHTML = `
+                                    <div class="card-front ${SUIT_META[card.suit].color} trick-card" style="transform: rotate(0deg);">
+                                        ${buildCardInnerHTML(card, true)}
+                                    </div>
+                                `;
+                                sfxDealCard(idx);
+                            }, idx * 350);
+                        });
+
+                        setTimeout(() => {
+                            showToast(hakem === mySeat ? '👑 شما حاکم شدید!' : 'حاکم مشخص شد');
+                            setTimeout(() => {
+                                for (let r = 0; r < 4; r++) {
+                                    const slot = document.getElementById(`trick-slot-${r}`);
+                                    if (slot) slot.innerHTML = '';
+                                }
+                                layer.innerHTML = '';
+                            }, 1200);
+                        }, 4 * 350 + 400);
+                    }
                 });
 
                 socket.on('play_cut_sound', () => {
