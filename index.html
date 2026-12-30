@@ -252,6 +252,94 @@
             .trick-card .card-corner .suit-txt { font-size: 12px; }
             .trick-card .pip { font-size: 16px; }
         }
+
+        /* Cut / Trump Shake & Slam Effect */
+        @keyframes cutTableShake {
+            0%   { transform: translate3d(0, 0, 0) scale(1); }
+            14%  { transform: translate3d(-9px, -6px, 0) rotate(-0.8deg) scale(1.012); }
+            28%  { transform: translate3d(9px, 5px, 0) rotate(0.7deg) scale(1.01); }
+            42%  { transform: translate3d(-7px, 6px, 0) rotate(-0.5deg) scale(1.006); }
+            57%  { transform: translate3d(6px, -4px, 0) rotate(0.4deg) scale(1.004); }
+            72%  { transform: translate3d(-4px, 2px, 0) rotate(-0.2deg); }
+            86%  { transform: translate3d(3px, -1px, 0) rotate(0.1deg); }
+            100% { transform: translate3d(0, 0, 0) scale(1); }
+        }
+        .cut-shake {
+            animation: cutTableShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        @keyframes cutCardSlam {
+            0%   { transform: scale(1.55) rotate(-14deg); filter: brightness(1.8); }
+            55%  { transform: scale(0.92) rotate(4deg); filter: brightness(1.25); }
+            100% { transform: scale(1) rotate(var(--trick-rot, 0deg)); filter: brightness(1); }
+        }
+        .cut-card-slam {
+            animation: cutCardSlam 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes cutBannerPop {
+            0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.55); }
+            22%  { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+            36%  { transform: translate(-50%, -50%) scale(0.98); }
+            80%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -68%) scale(0.92); }
+        }
+        .cut-banner-anim {
+            animation: cutBannerPop 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes cutFlashPulse {
+            0%   { opacity: 0; }
+            20%  { opacity: 0.42; }
+            100% { opacity: 0; }
+        }
+        .cut-flash-anim {
+            animation: cutFlashPulse 0.45s ease-out forwards;
+        }
+
+        /* Realistic Card Dealing Overlay */
+        #deal-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 65;
+            overflow: hidden;
+        }
+        .deal-deck-stack {
+            position: absolute;
+            left: 50%;
+            top: 44%;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.28s ease, transform 0.32s ease;
+        }
+        .deal-flying-card {
+            position: fixed;
+            width: 50px;
+            height: 74px;
+            border-radius: 6px;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.65);
+            will-change: transform, opacity;
+            z-index: 70;
+        }
+        @media (min-width: 640px) {
+            .deal-flying-card {
+                width: 62px;
+                height: 92px;
+            }
+        }
+        @keyframes deckCutShiftTop {
+            0%   { transform: translate(0, 0) rotate(0deg); }
+            45%  { transform: translate(22px, -16px) rotate(5deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+        @keyframes deckCutShiftBot {
+            0%   { transform: translate(0, 0) rotate(0deg); }
+            45%  { transform: translate(-22px, 16px) rotate(-5deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+        .deck-cut-top { animation: deckCutShiftTop 0.36s ease-in-out; }
+        .deck-cut-bot { animation: deckCutShiftBot 0.36s ease-in-out; }
+
     </style>
 </head>
 <body>
@@ -309,6 +397,17 @@
                 </div>
             </div>
 
+            <!-- Open Online Rooms List -->
+            <div class="mt-4 bg-[#120204]/80 border border-[#d4af37]/40 rounded-2xl p-3">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-[#fbe69b]">اتاق‌های باز و در انتظار بازیکن</span>
+                    <button type="button" onclick="refreshOpenRooms()" class="text-[11px] text-[#00d2ff] font-bold active:scale-95">↻ بروزرسانی</button>
+                </div>
+                <div id="open-rooms-list" class="space-y-1.5 max-h-36 overflow-y-auto text-xs">
+                    <div class="text-white/50 text-center py-2">در حال بارگذاری اتاق‌ها...</div>
+                </div>
+            </div>
+
             <!-- Sound & Connection Status -->
             <div class="mt-4 flex justify-between items-center text-[11px] text-white/65">
                 <span id="online-status-badge" class="flex items-center gap-1.5">
@@ -329,6 +428,9 @@
                 <span id="display-room-code" class="text-3xl font-black tracking-[0.25em] text-[#00d2ff]">----</span>
                 <button onclick="copyRoomCode()" class="bg-[#d4af37]/20 text-[#fbe69b] border border-[#d4af37] px-3 py-1.5 rounded-lg text-xs font-bold active:scale-95">کپی کد</button>
             </div>
+            <button onclick="shareInviteLink()" class="w-full mb-4 bg-[#0a4230] border border-[#00d2ff]/60 text-[#00d2ff] py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95">
+                <span>📤</span> ارسال لینک و کد دعوت به دوستان
+            </button>
 
             <div id="waiting-players-list" class="grid grid-cols-2 gap-3 mb-5"></div>
 
@@ -414,6 +516,17 @@
                 <div id="name-seat-3" class="mt-1 bg-black/75 border border-[#ff3355] text-[#ff3355] text-[10px] font-bold px-2 py-0.5 rounded-full max-w-[68px] truncate">حریف ۲</div>
                 <div id="count-seat-3" class="text-[10px] text-[#fbe69b] font-bold mt-0.5 bg-black/50 px-1.5 rounded">۱۳ کارت</div>
             </div>
+
+            <!-- CUT / TRUMP FLASH & CALLOUT -->
+            <div id="cut-flash-overlay" class="fixed inset-0 pointer-events-none z-40 opacity-0" style="background: radial-gradient(circle, rgba(251,230,155,0.45) 0%, rgba(255,51,85,0.32) 55%, transparent 80%);"></div>
+            <div id="cut-callout-banner" class="hidden fixed left-1/2 top-[35%] z-[60] pointer-events-none px-5 py-2 rounded-2xl border-2 border-[#fbe69b] bg-gradient-to-b from-[#7a0c1c] to-[#2e0309] shadow-2xl flex items-center gap-2 whitespace-nowrap">
+                <span class="text-2xl">⚡</span>
+                <span id="cut-callout-text" class="text-base sm:text-lg font-black text-[#fbe69b] drop-shadow">برید!</span>
+                <span id="cut-callout-player" class="text-xs font-bold text-[#00d2ff] bg-black/45 px-2 py-0.5 rounded-full"></span>
+            </div>
+
+            <!-- DEALING ANIMATION LAYER -->
+            <div id="deal-layer"></div>
 
             <!-- CENTER TRICK AREA -->
             <div class="absolute top-[41%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[250px] h-[250px] sm:w-[310px] sm:h-[310px] flex items-center justify-center pointer-events-none z-10">
@@ -508,7 +621,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, query, where, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ---------- Constants ----------
         const SUITS = ['S', 'H', 'D', 'C'];
@@ -557,9 +670,91 @@
             } catch (e) {}
         }
 
+        function ensureAudioCtx() {
+            if (!soundEnabled) return null;
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            return audioCtx;
+        }
+
         function sfxCardPlay() { playTone(320, 0.09, 'sine', 0.12); }
         function sfxWinTrick() { playTone(520, 0.12, 'triangle', 0.1); setTimeout(() => playTone(680, 0.18, 'triangle', 0.1), 100); }
         function sfxHokm() { playTone(440, 0.12); setTimeout(() => playTone(554, 0.15), 110); setTimeout(() => playTone(659, 0.25), 220); }
+
+        function sfxDealCard(pitchBoost = 0) {
+            const ctx = ensureAudioCtx();
+            if (!ctx) return;
+            try {
+                const dur = 0.065;
+                const bufferSize = Math.floor(ctx.sampleRate * dur);
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+                }
+                const noise = ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(1400 + pitchBoost * 180, ctx.currentTime);
+                filter.Q.setValueAtTime(1.4, ctx.currentTime);
+
+                const gain = ctx.createGain();
+                gain.gain.setValueAtTime(0.11, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+                noise.start();
+            } catch (e) {}
+        }
+
+        function sfxCutSlam() {
+            const ctx = ensureAudioCtx();
+            if (!ctx) return;
+            try {
+                const now = ctx.currentTime;
+                // Sub-bass punch
+                const osc = ctx.createOscillator();
+                const oscGain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(175, now);
+                osc.frequency.exponentialRampToValueAtTime(38, now + 0.24);
+                oscGain.gain.setValueAtTime(0.36, now);
+                oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                osc.connect(oscGain);
+                oscGain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.27);
+
+                // Crisp impact transient noise
+                const dur = 0.14;
+                const bufferSize = Math.floor(ctx.sampleRate * dur);
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
+                }
+                const noise = ctx.createBufferSource();
+                noise.buffer = buffer;
+                const hp = ctx.createBiquadFilter();
+                hp.type = 'lowpass';
+                hp.frequency.setValueAtTime(2600, now);
+                const nGain = ctx.createGain();
+                nGain.gain.setValueAtTime(0.24, now);
+                nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                noise.connect(hp);
+                hp.connect(nGain);
+                nGain.connect(ctx.destination);
+                noise.start(now);
+
+                // Metallic/royal chime accent
+                setTimeout(() => playTone(784, 0.14, 'triangle', 0.11), 65);
+                if (navigator.vibrate) navigator.vibrate([45, 25, 70]);
+            } catch (e) {}
+        }
 
         // ---------- Firebase Setup (Graceful Fallback) ----------
         let db = null, auth = null, currentUser = null;
@@ -584,6 +779,13 @@
                 }
                 currentUser = auth.currentUser;
                 badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> سرور آنلاین متصل شد`;
+                subscribeOpenRooms();
+                const urlRoom = new URLSearchParams(window.location.search).get('room');
+                if (urlRoom && /^\d{4}$/.test(urlRoom)) {
+                    const input = document.getElementById('room-code-input');
+                    if (input) input.value = urlRoom;
+                    showToast(`کد اتاق ${urlRoom} آماده ورود است`);
+                }
             } catch (err) {
                 console.warn('Firebase fallback:', err);
                 badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> حالت بازی سریع فعال`;
@@ -683,14 +885,34 @@
             return deck;
         }
 
-        function sortCards(cards, hokm = null) {
-            const suitOrder = { 'S': 0, 'H': 1, 'D': 2, 'C': 3 };
-            return [...cards].sort((a, b) => {
-                if (hokm) {
-                    if (a.suit === hokm && b.suit !== hokm) return -1;
-                    if (b.suit === hokm && a.suit !== hokm) return 1;
+        function getSuitSortRank(suit, hokm = null) {
+            const isRed = (s) => s === 'H' || s === 'D';
+            if (hokm) {
+                if (suit === hokm) return 0;
+                const hokmRed = isRed(hokm);
+                const oppReds = ['H', 'D'].filter(s => s !== hokm);
+                const oppBlacks = ['S', 'C'].filter(s => s !== hokm);
+                if (!hokmRed) {
+                    // Hokm is black (e.g., S): red (H), other black (C), other red (D)
+                    if (suit === oppReds[0]) return 1;
+                    if (oppBlacks.length && suit === oppBlacks[0]) return 2;
+                    return 3;
+                } else {
+                    // Hokm is red (e.g., H): black (S), other red (D), other black (C)
+                    if (suit === oppBlacks[0]) return 1;
+                    if (oppReds.length && suit === oppReds[0]) return 2;
+                    return 3;
                 }
-                if (suitOrder[a.suit] !== suitOrder[b.suit]) return suitOrder[a.suit] - suitOrder[b.suit];
+            }
+            const defaultOrder = { 'S': 0, 'H': 1, 'C': 2, 'D': 3 };
+            return defaultOrder[suit] ?? 9;
+        }
+
+        function sortCards(cards, hokm = null) {
+            return [...cards].sort((a, b) => {
+                const ra = getSuitSortRank(a.suit, hokm);
+                const rb = getSuitSortRank(b.suit, hokm);
+                if (ra !== rb) return ra - rb;
                 return b.value - a.value;
             });
         }
@@ -782,7 +1004,8 @@
                         return;
                     }
                     data.players[seat] = { name: getPlayerName(), avatar: selectedAvatar, isBot: false, uid: currentUser.uid };
-                    await updateDoc(roomRef, { players: data.players, updatedAt: Date.now() });
+                    const nextCount = getPlayerCount(data.players);
+                    await updateDoc(roomRef, { players: data.players, playerCount: nextCount, status: nextCount >= 4 ? 'full' : 'waiting', updatedAt: Date.now() });
                 }
                 roomCode = code;
                 isOnlineMode = true;
@@ -797,6 +1020,88 @@
         };
 
         window.leaveRoom = () => exitToLobby();
+
+        let openRoomsUnsub = null;
+
+        function getPlayerCount(players) {
+            if (!Array.isArray(players)) return 0;
+            return players.filter(Boolean).length;
+        }
+
+        function subscribeOpenRooms() {
+            if (!db || openRoomsUnsub) return;
+            try {
+                const roomsCol = collection(db, 'artifacts', appId, 'public', 'data', 'hokm_rooms');
+                const q = query(roomsCol, where('status', '==', 'waiting'), limit(20));
+                openRoomsUnsub = onSnapshot(q, (snap) => {
+                    const listEl = document.getElementById('open-rooms-list');
+                    if (!listEl) return;
+                    const rooms = [];
+                    snap.forEach(d => {
+                        const data = d.data();
+                        const count = getPlayerCount(data.players);
+                        if (count > 0 && count < 4) {
+                            rooms.push({ ...data, count });
+                        }
+                    });
+                    rooms.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                    if (rooms.length === 0) {
+                        listEl.innerHTML = '<div class="text-white/50 text-center py-2">در حال حاضر اتاق تکمیل‌نشده‌ای نیست.</div>';
+                        return;
+                    }
+                    listEl.innerHTML = rooms.map(r => {
+                        const hostName = (r.players && r.players[0] && r.players[0].name) ? r.players[0].name : 'میزبان';
+                        return `
+                            <div class="flex items-center justify-between bg-[#1c0408] border border-[#d4af37]/30 rounded-xl px-2.5 py-2">
+                                <div class="flex flex-col leading-tight">
+                                    <span class="font-bold text-[#fbe69b]">اتاق ${r.code} <span class="text-white/60 font-normal">(${hostName})</span></span>
+                                    <span class="text-[10px] text-[#00d2ff]">${toFaDigits(r.count)}/۴ بازیکن • تا ${toFaDigits(r.targetScore || 7)} امتیاز</span>
+                                </div>
+                                <button type="button" onclick="joinRoomByCode('${r.code}')" class="bg-[#d4af37] text-[#2b0606] font-black px-3 py-1 rounded-lg text-[11px] active:scale-95">عضویت</button>
+                            </div>
+                        `;
+                    }).join('');
+                }, (err) => {
+                    const listEl = document.getElementById('open-rooms-list');
+                    if (listEl) listEl.innerHTML = '<div class="text-white/50 text-center py-2">لیست اتاق‌ها در حالت آفلاین در دسترس نیست.</div>';
+                });
+            } catch (e) {
+                console.warn('Open rooms subscribe error:', e);
+            }
+        }
+
+        window.refreshOpenRooms = () => {
+            if (openRoomsUnsub) { openRoomsUnsub(); openRoomsUnsub = null; }
+            subscribeOpenRooms();
+            showToast('لیست اتاق‌ها بروزرسانی شد');
+        };
+
+        window.joinRoomByCode = (code) => {
+            const input = document.getElementById('room-code-input');
+            if (input) input.value = String(code || '').trim();
+            window.joinOnlineRoom();
+        };
+
+        window.shareInviteLink = async () => {
+            if (!roomCode) return;
+            const baseUrl = window.location.href.split('?')[0];
+            const inviteUrl = `${baseUrl}?room=${roomCode}`;
+            const text = `دعوت به بازی حکم سلطنتی! کد اتاق: ${roomCode}
+لینک ورود: ${inviteUrl}`;
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: 'دعوت به حکم سلطنتی', text, url: inviteUrl });
+                    return;
+                } catch (e) {}
+            }
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast('متن و لینک دعوت کپی شد!');
+        };
 
         window.fillWithBotsAndStart = async () => {
             if (!db || !roomCode) return;
@@ -851,7 +1156,9 @@
                     document.getElementById('game-screen').classList.replace('hidden', 'flex');
                     gameState = JSON.parse(data.gameState);
                     renderGame();
-                    checkBotOrHokmAction();
+                    if (gameState.phase !== 'dealing_stage_2' && !isBusy) {
+                        checkBotOrHokmAction();
+                    }
                 }
             }, (err) => console.error('Room snapshot error:', err));
         }
@@ -863,6 +1170,154 @@
                 await updateDoc(roomRef, { gameState: JSON.stringify(gameState), updatedAt: Date.now() });
             } catch (e) {
                 console.error('Sync error:', e);
+            }
+        }
+
+
+        // ---------- Cut Effect & Realistic Dealing Engine ----------
+        let lastCutSignature = '';
+        let dealAnimationToken = 0;
+
+        function triggerCutEffect(playerName, card) {
+            const gameScreen = document.getElementById('game-screen');
+            const flash = document.getElementById('cut-flash-overlay');
+            const banner = document.getElementById('cut-callout-banner');
+            const textEl = document.getElementById('cut-callout-text');
+            const playerEl = document.getElementById('cut-callout-player');
+
+            sfxCutSlam();
+
+            if (gameScreen) {
+                gameScreen.classList.remove('cut-shake');
+                void gameScreen.offsetWidth;
+                gameScreen.classList.add('cut-shake');
+                setTimeout(() => gameScreen.classList.remove('cut-shake'), 520);
+            }
+
+            if (flash) {
+                flash.classList.remove('cut-flash-anim');
+                void flash.offsetWidth;
+                flash.classList.add('cut-flash-anim');
+            }
+
+            if (banner && textEl && playerEl) {
+                const suitSym = card ? SUIT_META[card.suit].symbol : '⚡';
+                textEl.textContent = `برید! ${suitSym}`;
+                playerEl.textContent = playerName;
+                banner.classList.remove('hidden', 'cut-banner-anim');
+                void banner.offsetWidth;
+                banner.classList.add('cut-banner-anim');
+                setTimeout(() => banner.classList.add('hidden'), 1180);
+            }
+        }
+
+        function getSeatTargetCoords(relSeat) {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            if (relSeat === 0) return { x: w * 0.5, y: h - 78 };
+            if (relSeat === 2) return { x: w * 0.5, y: 112 };
+            if (relSeat === 1) return { x: w - 42, y: h * 0.43 };
+            return { x: 42, y: h * 0.43 };
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function animateDealingSequence(cardsPerSeat, options = {}) {
+            const { showCutDeck = false, onBatchComplete = null } = options;
+            const layer = document.getElementById('deal-layer');
+            if (!layer || !gameState) return;
+
+            const token = ++dealAnimationToken;
+            isBusy = true;
+            layer.innerHTML = '';
+
+            // Central deck stack
+            const stack = document.createElement('div');
+            stack.className = 'deal-deck-stack flex items-center justify-center';
+            stack.innerHTML = `
+                <div class="relative w-14 h-20 sm:w-16 sm:h-24">
+                    <div class="card-back w-full h-full absolute top-0 left-0 translate-x-1 translate-y-1 opacity-75"></div>
+                    <div class="card-back w-full h-full absolute top-0 left-0 translate-x-0.5 translate-y-0.5 opacity-90"></div>
+                    <div id="deal-top-half" class="card-back w-full h-full absolute top-0 left-0 flex items-center justify-center">
+                        <span class="text-[#fbe69b] text-sm font-black">👑</span>
+                    </div>
+                </div>
+            `;
+            layer.appendChild(stack);
+
+            if (showCutDeck) {
+                sfxDealCard(2);
+                const topHalf = document.getElementById('deal-top-half');
+                if (topHalf) {
+                    topHalf.classList.add('deck-cut-top');
+                }
+                await sleep(380);
+                if (token !== dealAnimationToken) return;
+            }
+
+            const startSeat = gameState.hakem % 4;
+            const centerX = window.innerWidth * 0.5 - 25;
+            const centerY = window.innerHeight * 0.44 - 37;
+
+            // Deal round-robin in batches (1 card per player per pass, natural cadence)
+            for (let pass = 0; pass < cardsPerSeat; pass++) {
+                if (token !== dealAnimationToken) return;
+
+                for (let step = 0; step < 4; step++) {
+                    if (token !== dealAnimationToken) return;
+                    const absSeat = (startSeat + step) % 4;
+                    const relSeat = relativeSeat(absSeat);
+                    const target = getSeatTargetCoords(relSeat);
+
+                    const cardEl = document.createElement('div');
+                    cardEl.className = 'deal-flying-card card-back';
+                    cardEl.style.left = `${centerX}px`;
+                    cardEl.style.top = `${centerY}px`;
+                    cardEl.style.transform = `translate(0px, 0px) rotate(0deg) scale(0.95)`;
+                    layer.appendChild(cardEl);
+
+                    sfxDealCard((pass + step) % 4);
+
+                    const dx = target.x - (centerX + 25);
+                    const dy = target.y - (centerY + 37);
+                    const rot = relSeat === 1 ? 75 : relSeat === 3 ? -75 : (relSeat === 2 ? 180 : (pass - cardsPerSeat / 2) * 3);
+
+                    requestAnimationFrame(() => {
+                        cardEl.style.transition = 'transform 0.24s cubic-bezier(0.22, 0.85, 0.32, 1), opacity 0.24s ease';
+                        cardEl.style.transform = `translate(${dx}px, ${dy}px) rotate(${rot}deg) scale(0.78)`;
+                        cardEl.style.opacity = '0.92';
+                    });
+
+                    setTimeout(() => {
+                        if (cardEl.parentNode) cardEl.parentNode.removeChild(cardEl);
+                    }, 260);
+
+                    await sleep(68);
+                }
+
+                // Slightly longer pause between 4-card batches so dealing feels human
+                if (pass < cardsPerSeat - 1) {
+                    await sleep(55);
+                }
+            }
+
+            if (token !== dealAnimationToken) return;
+            if (typeof onBatchComplete === 'function') {
+                onBatchComplete();
+            }
+
+            stack.style.opacity = '0';
+            stack.style.transform = 'translate(-50%, -50%) scale(0.82)';
+            await sleep(260);
+            if (token === dealAnimationToken) {
+                layer.innerHTML = '';
+                if (typeof options.onComplete === 'function') {
+                    options.onComplete();
+                } else {
+                    renderGame();
+                }
             }
         }
 
@@ -879,56 +1334,104 @@
                 deck: [],
                 hands: [[], [], [], []],
                 currentTrick: [],
+                playedCards: [],
+                voidSuits: [[], [], [], []],
                 tricks: [0, 0],
                 turn: 0,
                 lastResult: null
             };
         }
 
+        function dealBatch(countPerSeat) {
+            for (let i = 0; i < countPerSeat; i++) {
+                for (let s = 0; s < 4; s++) {
+                    const card = gameState.deck.pop();
+                    if (card) gameState.hands[s].push(card);
+                }
+            }
+            for (let s = 0; s < 4; s++) {
+                gameState.hands[s] = sortCards(gameState.hands[s], gameState.hokm);
+            }
+        }
+
         function dealFirstFive() {
             const deck = createDeck();
             gameState.hands = [[], [], [], []];
-            for (let i = 0; i < 5; i++) {
-                for (let s = 0; s < 4; s++) {
-                    gameState.hands[s].push(deck.pop());
-                }
-            }
             gameState.deck = deck;
             gameState.hokm = null;
             gameState.tricks = [0, 0];
             gameState.currentTrick = [];
+            gameState.playedCards = [];
+            gameState.voidSuits = [[], [], [], []];
+            gameState.dealStage = 1;
             gameState.turn = gameState.hakem;
             gameState.phase = 'hokm_select';
+            dealBatch(5);
         }
 
-        function dealRemainingCards() {
-            for (let s = 0; s < 4; s++) {
-                for (let i = 0; i < 8; i++) {
-                    gameState.hands[s].push(gameState.deck.pop());
-                }
-                gameState.hands[s] = sortCards(gameState.hands[s], gameState.hokm);
-            }
+        function dealStageTwo() {
+            dealBatch(4);
+            gameState.dealStage = 2;
+            gameState.phase = 'dealing_stage_2';
+            gameState.turn = gameState.hakem;
+        }
+
+        function dealStageThree() {
+            dealBatch(4);
+            gameState.dealStage = 3;
             gameState.phase = 'playing';
             gameState.turn = gameState.hakem;
         }
 
         function startNewRound() {
+            lastCutSignature = '';
             dealFirstFive();
+            renderGame();
+            syncStateToCloud();
+            animateDealingSequence(5, {
+                showCutDeck: true,
+                onComplete: () => {
+                    isBusy = false;
+                    renderGame();
+                    checkBotOrHokmAction();
+                }
+            });
+        }
+
+        async function runPostHokmDealing() {
+            // Stage 2: 4 cards per player
+            dealStageTwo();
+            syncStateToCloud();
+            showToast('مرحله دوم: پخش ۴ کارت...');
+            await animateDealingSequence(4, { showCutDeck: false });
+            if (!gameState || gameState.phase !== 'dealing_stage_2') return;
+
+            // Stage 3: final 4 cards per player
+            dealStageThree();
+            syncStateToCloud();
+            showToast('مرحله سوم: پخش ۴ کارت نهایی...');
+            await animateDealingSequence(4, { showCutDeck: false });
+            if (!gameState) return;
+
+            gameState.phase = 'playing';
+            gameState.turn = gameState.hakem;
+            isBusy = false;
             renderGame();
             syncStateToCloud();
             checkBotOrHokmAction();
         }
 
         window.chooseHokm = (suit) => {
-            if (!gameState || gameState.phase !== 'hokm_select' || gameState.turn !== mySeat) return;
+            if (!gameState || gameState.phase !== 'hokm_select' || gameState.turn !== mySeat || isBusy) return;
             document.getElementById('hokm-panel').classList.add('hidden');
             sfxHokm();
             gameState.hokm = suit;
-            dealRemainingCards();
+            for (let s = 0; s < 4; s++) {
+                gameState.hands[s] = sortCards(gameState.hands[s], gameState.hokm);
+            }
             showToast(`حکم «${SUIT_META[suit].name}» انتخاب شد!`);
             renderGame();
-            syncStateToCloud();
-            checkBotOrHokmAction();
+            runPostHokmDealing();
         };
 
         window.sortMyHand = () => {
@@ -961,9 +1464,30 @@
                 return;
             }
 
-            sfxCardPlay();
+            const leadBefore = getLeadSuit();
+            const isCutPlay = Boolean(
+                gameState.hokm &&
+                leadBefore &&
+                leadBefore !== gameState.hokm &&
+                card.suit === gameState.hokm
+            );
+
+            const leadSuitBefore = getLeadSuit();
+            if (!gameState.voidSuits) gameState.voidSuits = [[], [], [], []];
+            if (!gameState.playedCards) gameState.playedCards = [];
+            if (leadSuitBefore && card.suit !== leadSuitBefore && !gameState.voidSuits[seat].includes(leadSuitBefore)) {
+                gameState.voidSuits[seat].push(leadSuitBefore);
+            }
             gameState.hands[seat].splice(cardIdx, 1);
-            gameState.currentTrick.push({ seat, card });
+            gameState.playedCards.push(card.id);
+            gameState.currentTrick.push({ seat, card, isCut: isCutPlay });
+
+            if (isCutPlay) {
+                lastCutSignature = `${gameState.round}-${gameState.tricks[0]+gameState.tricks[1]}-${seat}-${card.id}`;
+                triggerCutEffect(gameState.players[seat].name, card);
+            } else {
+                sfxCardPlay();
+            }
             renderGame();
 
             if (gameState.currentTrick.length === 4) {
@@ -1073,17 +1597,15 @@
                     hokmPanel.classList.add('hidden');
                     if (gameState.players[gameState.turn].isBot && (!isOnlineMode || mySeat === 0)) {
                         setTimeout(() => {
-                            const hand = gameState.hands[gameState.turn];
-                            const counts = { S:0, H:0, D:0, C:0 };
-                            hand.forEach(c => counts[c.suit] += (c.value >= 12 ? 2 : 1));
-                            const bestSuit = Object.keys(counts).sort((a,b) => counts[b] - counts[a])[0];
+                            const bestSuit = chooseSmartBotHokm(gameState.turn);
                             gameState.hokm = bestSuit;
-                            dealRemainingCards();
+                            for (let s = 0; s < 4; s++) {
+                                gameState.hands[s] = sortCards(gameState.hands[s], gameState.hokm);
+                            }
                             sfxHokm();
                             showToast(`${gameState.players[gameState.turn].name} حکم «${SUIT_META[bestSuit].name}» را انتخاب کرد`);
                             renderGame();
-                            syncStateToCloud();
-                            checkBotOrHokmAction();
+                            runPostHokmDealing();
                         }, 900);
                     }
                 }
@@ -1108,27 +1630,187 @@
                 const activePlayer = gameState.players[gameState.turn];
                 if (activePlayer.isBot && (!isOnlineMode || mySeat === 0)) {
                     setTimeout(() => {
-                        const legal = getLegalCards(gameState.turn);
-                        if (legal.length === 0) return;
-                        const lead = getLeadSuit();
-                        let chosen = legal[0];
-                        if (!lead) {
-                            chosen = [...legal].sort((a,b) => b.value - a.value)[0];
-                        } else {
-                            const hasLead = legal.some(c => c.suit === lead);
-                            if (hasLead) {
-                                chosen = [...legal].sort((a,b) => b.value - a.value)[0];
-                            } else {
-                                const trumps = legal.filter(c => c.suit === gameState.hokm);
-                                chosen = trumps.length > 0
-                                    ? trumps.sort((a,b) => a.value - b.value)[0]
-                                    : [...legal].sort((a,b) => a.value - b.value)[0];
-                            }
-                        }
-                        playCard(gameState.turn, chosen.id);
-                    }, 700 + Math.random() * 400);
+                        const chosen = chooseSmartBotCard(gameState.turn);
+                        if (chosen) playCard(gameState.turn, chosen.id);
+                    }, 680 + Math.random() * 380);
                 }
             }
+        }
+
+
+        // ---------- Strong Hokm AI Engine ----------
+        function evaluateTrickState(trick, hokm) {
+            if (!trick || trick.length === 0) return null;
+            const leadSuit = trick[0].card.suit;
+            let best = trick[0];
+            for (let i = 1; i < trick.length; i++) {
+                const curr = trick[i];
+                const bestIsHokm = best.card.suit === hokm;
+                const currIsHokm = curr.card.suit === hokm;
+                if (currIsHokm && !bestIsHokm) best = curr;
+                else if (currIsHokm && bestIsHokm && curr.card.value > best.card.value) best = curr;
+                else if (!currIsHokm && !bestIsHokm && curr.card.suit === leadSuit && curr.card.value > best.card.value) best = curr;
+            }
+            return best;
+        }
+
+        function isCardMasterInSuit(card, hand, hokm) {
+            const playedSet = new Set(gameState.playedCards || []);
+            const myHandIds = new Set(hand.map(c => c.id));
+            for (const r of RANKS) {
+                const val = RANK_VALUES[r];
+                if (val <= card.value) continue;
+                const higherId = `${card.suit}${r}`;
+                if (!playedSet.has(higherId) && !myHandIds.has(higherId)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function scoreDiscardCard(card, hand, hokm) {
+            const suitCount = hand.filter(c => c.suit === card.suit).length;
+            const isTrump = card.suit === hokm;
+            let score = card.value;
+            if (isTrump) score += 120; // Strongly preserve trumps for discarding
+            if (card.value === 14) score += 55; // Protect Aces
+            if (card.value === 13 && suitCount >= 2) score += 32; // Protect guarded Kings
+            if (suitCount === 1 && !isTrump && card.value <= 10) score -= 24; // Opening voids can help later
+            if (suitCount >= 3 && !isTrump) score -= 8; // Shedding from long non-trump suits
+            return score;
+        }
+
+        function chooseSmartBotHokm(seat) {
+            const hand = gameState.hands[seat] || [];
+            let bestSuit = 'S';
+            let bestScore = -999;
+            for (const suit of SUITS) {
+                const cards = hand.filter(c => c.suit === suit);
+                let score = cards.length * 14;
+                for (const c of cards) {
+                    if (c.value === 14) score += 26;
+                    else if (c.value === 13) score += 16;
+                    else if (c.value === 12) score += 9;
+                    else if (c.value === 11) score += 4;
+                }
+                if (cards.length >= 3) score += 12;
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestSuit = suit;
+                }
+            }
+            return bestSuit;
+        }
+
+        function chooseSmartBotCard(seat) {
+            const legal = getLegalCards(seat);
+            if (!legal || legal.length === 0) return null;
+            if (legal.length === 1) return legal[0];
+
+            const hand = gameState.hands[seat];
+            const hokm = gameState.hokm;
+            const trick = gameState.currentTrick;
+            const myTeam = seat % 2;
+            const partnerSeat = (seat + 2) % 4;
+            const oppSeats = [(seat + 1) % 4, (seat + 3) % 4];
+            const voidSuits = gameState.voidSuits || [[], [], [], []];
+
+            // 1. LEADING A TRICK
+            if (!trick || trick.length === 0) {
+                const nonTrump = legal.filter(c => c.suit !== hokm);
+                const trumps = legal.filter(c => c.suit === hokm);
+
+                // Prefer leading a guaranteed master card (e.g., Ace or guarded King)
+                const masters = nonTrump.filter(c => isCardMasterInSuit(c, hand, hokm));
+                if (masters.length > 0) {
+                    return masters.sort((a, b) => b.value - a.value)[0];
+                }
+
+                // If partner is void in a suit (and not opponent), avoid feeding opponents unless strong
+                const suitGroups = {};
+                for (const c of nonTrump) {
+                    if (!suitGroups[c.suit]) suitGroups[c.suit] = [];
+                    suitGroups[c.suit].push(c);
+                }
+                const suits = Object.keys(suitGroups);
+                if (suits.length > 0) {
+                    suits.sort((sA, sB) => {
+                        const aCards = suitGroups[sA];
+                        const bCards = suitGroups[sB];
+                        // Penalize singleton weak leads (especially if opponents might cut)
+                        const oppCanCutA = oppSeats.some(o => voidSuits[o].includes(sA)) ? -30 : 0;
+                        const oppCanCutB = oppSeats.some(o => voidSuits[o].includes(sB)) ? -30 : 0;
+                        const partnerVoidA = voidSuits[partnerSeat].includes(sA) ? 18 : 0;
+                        const partnerVoidB = voidSuits[partnerSeat].includes(sB) ? 18 : 0;
+                        const lenA = aCards.length === 1 && aCards[0].value < 13 ? -22 : aCards.length * 6;
+                        const lenB = bCards.length === 1 && bCards[0].value < 13 ? -22 : bCards.length * 6;
+                        const highA = Math.max(...aCards.map(x => x.value));
+                        const highB = Math.max(...bCards.map(x => x.value));
+                        return (lenB + highB + oppCanCutB + partnerVoidB) - (lenA + highA + oppCanCutA + partnerVoidA);
+                    });
+                    const chosenSuitCards = suitGroups[suits[0]].sort((a, b) => b.value - a.value);
+                    // Lead highest if A/K, otherwise lowest safe card from longest suit
+                    return chosenSuitCards[0].value >= 13 ? chosenSuitCards[0] : chosenSuitCards[chosenSuitCards.length - 1];
+                }
+
+                // Only trumps left: lead highest trump to draw out opponents
+                return trumps.sort((a, b) => b.value - a.value)[0];
+            }
+
+            // 2. FOLLOWING A TRICK
+            const leadSuit = trick[0].card.suit;
+            const currentBest = evaluateTrickState(trick, hokm);
+            const partnerWinning = currentBest && (currentBest.seat === partnerSeat);
+            const remainingSeats = 4 - trick.length;
+            const oppRemainingCanCut = oppSeats.some(o => {
+                if (trick.some(t => t.seat === o)) return false;
+                return voidSuits[o].includes(leadSuit) && hand.some(c => c.suit === hokm);
+            });
+
+            const hasLead = legal.some(c => c.suit === leadSuit);
+
+            // Partner is currently winning: DO NOT overtake with Ace/King/Trump unless real threat exists
+            if (partnerWinning && !oppRemainingCanCut) {
+                const nonTrumpLegal = legal.filter(c => c.suit !== hokm);
+                const pool = nonTrumpLegal.length > 0 ? nonTrumpLegal : legal;
+                return [...pool].sort((a, b) => scoreDiscardCard(a, hand, hokm) - scoreDiscardCard(b, hand, hokm))[0];
+            }
+
+            if (hasLead) {
+                const bestIsTrump = currentBest.card.suit === hokm;
+                const winners = bestIsTrump
+                    ? []
+                    : legal.filter(c => c.suit === leadSuit && c.value > currentBest.card.value);
+
+                if (winners.length > 0) {
+                    // If last to play or partner isn't winning, win with cheapest winning card
+                    if (remainingSeats === 1 || !partnerWinning) {
+                        return winners.sort((a, b) => a.value - b.value)[0];
+                    }
+                }
+                // Cannot win cheaply: play lowest legal card
+                return [...legal].sort((a, b) => scoreDiscardCard(a, hand, hokm) - scoreDiscardCard(b, hand, hokm))[0];
+            }
+
+            // Void in lead suit: consider CUTTING (بریدن)
+            const trumps = legal.filter(c => c.suit === hokm);
+            if (trumps.length > 0 && !partnerWinning) {
+                const currentBestIsTrump = currentBest.card.suit === hokm;
+                const beatingTrumps = currentBestIsTrump
+                    ? trumps.filter(c => c.value > currentBest.card.value)
+                    : trumps;
+
+                // Avoid cutting if partner already took the trick with a high card and no opponent is left
+                const partnerHasHigh = currentBest.seat === partnerSeat && currentBest.card.value >= 12 && remainingSeats === 1;
+                if (beatingTrumps.length > 0 && !partnerHasHigh) {
+                    return beatingTrumps.sort((a, b) => a.value - b.value)[0];
+                }
+            }
+
+            // Discard smartly (never waste trumps/aces if not winning)
+            const nonTrump = legal.filter(c => c.suit !== hokm);
+            const discardPool = nonTrump.length > 0 ? nonTrump : legal;
+            return [...discardPool].sort((a, b) => scoreDiscardCard(a, hand, hokm) - scoreDiscardCard(b, hand, hokm))[0];
         }
 
         // ---------- Card & Hand Rendering ----------
@@ -1173,10 +1855,11 @@
             `;
         }
 
-        function renderTrickCardHTML(card, rotation = 0, zIdx = 10) {
+        function renderTrickCardHTML(card, rotation = 0, zIdx = 10, isCut = false) {
             const meta = SUIT_META[card.suit];
+            const cutClass = isCut ? 'cut-card-slam ring-2 ring-[#fbe69b]' : '';
             return `
-                <div class="card-front ${meta.color} trick-card" style="transform: rotate(${rotation}deg); z-index: ${zIdx};">
+                <div class="card-front ${meta.color} trick-card ${cutClass}" style="--trick-rot: ${rotation}deg; transform: rotate(${rotation}deg); z-index: ${zIdx};">
                     ${buildCardInnerHTML(card, true)}
                 </div>
             `;
@@ -1224,7 +1907,7 @@
                 el.innerHTML = buildCardInnerHTML(card, false);
 
                 el.onclick = () => {
-                    if (gameState.phase === 'playing' && gameState.turn === mySeat) {
+                    if (!isBusy && gameState.phase === 'playing' && gameState.turn === mySeat) {
                         playCard(mySeat, card.id);
                     }
                 };
@@ -1291,7 +1974,8 @@
                 const r = relativeSeat(item.seat);
                 const slot = document.getElementById(`trick-slot-${r}`);
                 slot.style.zIndex = 10 + idx;
-                slot.innerHTML = renderTrickCardHTML(item.card, trickAngles[r] || 0, 10 + idx);
+                const isCutItem = Boolean(item.isCut || (gameState.hokm && idx > 0 && gameState.currentTrick[0].card.suit !== gameState.hokm && item.card.suit === gameState.hokm));
+                slot.innerHTML = renderTrickCardHTML(item.card, trickAngles[r] || 0, 10 + idx, isCutItem);
             });
 
             renderMyHand();
