@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>حکم آنلاین - میز سلطنتی</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Persian Font: Vazirmatn -->
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-light: #fbe69b;
+            --crimson: #5c0b16;
+            --crimson-dark: #38040b;
+            --emerald-dark: #062b1f;
+            --neon-blue: #00d2ff;
+            --neon-red: #ff3355;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #03150f;
+            color: #fff;
+        }
+
+        /* Diamond Quilted Emerald Green Velvet Table */
+        .velvet-table {
+            background-color: #073324;
+            background-image:
+                radial-gradient(circle at 50% 44%, rgba(18, 118, 82, 0.58) 0%, rgba(4, 28, 20, 0.96) 85%),
+                linear-gradient(135deg, rgba(0,0,0,0.38) 25%, transparent 25%),
+                linear-gradient(225deg, rgba(0,0,0,0.38) 25%, transparent 25%),
+                linear-gradient(45deg, rgba(255,255,255,0.045) 25%, transparent 25%),
+                linear-gradient(315deg, rgba(0,0,0,0.24) 25%, transparent 25%);
+            background-size: 100% 100%, 64px 64px, 64px 64px, 64px 64px, 64px 64px;
+            background-position: 0 0, 0 0, 0 32px, 32px -32px, -32px 0;
+            box-shadow: inset 0 0 85px rgba(0, 0, 0, 0.92);
+            position: relative;
+        }
+
+        .velvet-table::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(0,0,0,0.68) 3px, rgba(255,255,255,0.05) 5px, transparent 8px);
+            background-size: 64px 64px;
+            pointer-events: none;
+        }
+
+        /* Crimson & Gold Luxury Bars */
+        .luxury-bar {
+            background: linear-gradient(180deg, #6d0e1a 0%, #3b040b 100%);
+            border-color: var(--gold);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.75), inset 0 1px 1px rgba(251, 230, 155, 0.4);
+        }
+
+        /* Neon Score Pills */
+        .score-pill-blue {
+            background: radial-gradient(circle at 50% 30%, #0d4b75, #051e30);
+            border: 2px solid #00d2ff;
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.6), inset 0 0 8px rgba(0, 210, 255, 0.35);
+        }
+        .score-pill-red {
+            background: radial-gradient(circle at 50% 30%, #7d0c22, #33040d);
+            border: 2px solid #ff3355;
+            box-shadow: 0 0 10px rgba(255, 51, 85, 0.6), inset 0 0 8px rgba(255, 51, 85, 0.35);
+        }
+
+        /* Hokm Medallion */
+        .hokm-medallion {
+            background: radial-gradient(circle, #5e0d18 0%, #2a0308 100%);
+            border: 3px solid var(--gold);
+            box-shadow: 0 0 18px rgba(212, 175, 55, 0.5), inset 0 0 10px rgba(0,0,0,0.8);
+        }
+
+        /* Buttons */
+        .btn-gold {
+            background: linear-gradient(180deg, #fbe69b 0%, #d4af37 55%, #a87e1b 100%);
+            color: #2b0606;
+            font-weight: 900;
+            border: 1px solid #fff2be;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.65);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .btn-gold:active { transform: scale(0.96); }
+
+        .btn-crimson {
+            background: linear-gradient(180deg, #8b1424 0%, #4e0711 100%);
+            color: #fbe69b;
+            border: 1.5px solid #d4af37;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+            transition: transform 0.15s ease;
+        }
+        .btn-crimson:active { transform: scale(0.96); }
+
+        /* Golden Avatar Frames */
+        .avatar-frame {
+            border: 3px solid var(--gold);
+            background: linear-gradient(135deg, #fbe69b, #b38728, #fcf6ba, #8a6016);
+            padding: 3px;
+            border-radius: 9999px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.8);
+            transition: all 0.25s ease;
+        }
+        .avatar-active {
+            box-shadow: 0 0 22px 6px rgba(251, 230, 155, 0.85), 0 0 10px 2px #ffae00;
+            transform: scale(1.07);
+            animation: pulseGlow 1.3s infinite alternate;
+        }
+        @keyframes pulseGlow {
+            from { filter: brightness(1); }
+            to { filter: brightness(1.22); }
+        }
+
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+        .live-dot { animation: livePulse 1.4s infinite; }
+
+        /* Card Back */
+        .card-back {
+            background: repeating-linear-gradient(
+                45deg,
+                #162a45,
+                #162a45 4px,
+                #0d1b2e 4px,
+                #0d1b2e 8px
+            );
+            border: 1.5px solid #e2c06b;
+            border-radius: 5px;
+            box-shadow: -1px 2px 5px rgba(0,0,0,0.55);
+        }
+
+        /* Realistic Playing Card (Always LTR so index is top-left & mirrored bottom-right) */
+        .card-front {
+            direction: ltr;
+            background: linear-gradient(160deg, #ffffff 0%, #f4f4f4 100%);
+            border: 1.5px solid #c2c2c2;
+            border-radius: 7px;
+            box-shadow: -2px 4px 10px rgba(0,0,0,0.5);
+            color: #111;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s ease, background 0.18s ease;
+            position: absolute;
+            transform-origin: bottom center;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 3px;
+            overflow: hidden;
+        }
+        .card-front.red-suit { color: #d1152b; }
+        .card-front.black-suit { color: #121820; }
+
+        /* Illegal Card (Legal-suit rule): light gray background, crisp readable numbers */
+        .card-front.disabled-card {
+            background: linear-gradient(160deg, #dedede 0%, #cccccc 100%);
+            border-color: #9e9e9e;
+            cursor: not-allowed;
+        }
+        .card-front.disabled-card .card-pip-area,
+        .card-front.disabled-card .court-frame {
+            opacity: 0.72;
+        }
+
+        .card-front.playable-card:hover {
+            box-shadow: 0 -8px 20px rgba(251, 230, 155, 0.9), 0 4px 12px rgba(0,0,0,0.6);
+            z-index: 80 !important;
+        }
+
+        .card-corner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 0.9;
+            width: 13px;
+            z-index: 2;
+        }
+        .card-corner .rank-txt {
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: -0.6px;
+        }
+        .card-corner .suit-txt {
+            font-size: 9px;
+            margin-top: 1px;
+        }
+        .card-pip-area {
+            position: absolute;
+            inset: 14px 11px 14px 14px;
+            pointer-events: none;
+        }
+        .pip {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            font-size: 11px;
+            line-height: 1;
+        }
+        .pip-large { font-size: 15px; }
+        .pip-flip { transform: translate(-50%, -50%) rotate(180deg); }
+
+        .court-frame {
+            position: absolute;
+            inset: 14px 12px 14px 15px;
+            border: 1.5px solid #d4af37;
+            border-radius: 4px;
+            background: linear-gradient(135deg, rgba(251, 230, 155, 0.2), rgba(212, 175, 55, 0.06));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        /* Played Cards in Center Trick Area */
+        .trick-card {
+            width: 76px !important;
+            height: 110px !important;
+            border-radius: 9px !important;
+            padding: 4px !important;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.6) !important;
+            position: relative !important;
+            cursor: default !important;
+        }
+        .trick-card .card-corner .rank-txt { font-size: 14px; }
+        .trick-card .card-corner .suit-txt { font-size: 11px; }
+        .trick-card .card-pip-area { inset: 17px 14px 17px 16px; }
+        .trick-card .court-frame { inset: 17px 14px 17px 16px; }
+
+        @media (min-width: 640px) {
+            .trick-card {
+                width: 88px !important;
+                height: 126px !important;
+            }
+            .trick-card .card-corner .rank-txt { font-size: 16px; }
+            .trick-card .card-corner .suit-txt { font-size: 12px; }
+            .trick-card .pip { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== LOBBY / MAIN MENU ==================== -->
+    <div id="lobby-screen" class="fixed inset-0 z-30 velvet-table flex flex-col items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-sm bg-[#2b050b]/95 border-2 border-[#d4af37] rounded-3xl p-5 shadow-2xl relative my-auto">
+            <div class="text-center mb-4">
+                <div class="text-4xl mb-1 drop-shadow">👑</div>
+                <h1 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-b from-[#fbe69b] to-[#b38728]">حکم سلطنتی</h1>
+                <p class="text-xs text-[#fbe69b]/80 mt-1">بازی ۴ نفره آنلاین و هوشمند (ویژه موبایل)</p>
+            </div>
+
+            <!-- Player Name & Avatar -->
+            <div class="space-y-3.5 mb-5">
+                <div>
+                    <label class="block text-xs text-[#fbe69b] mb-1 font-semibold">نام شما:</label>
+                    <input id="player-name-input" type="text" maxlength="12" placeholder="مثلاً: سینا" class="w-full bg-[#120204] border border-[#d4af37]/60 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#fbe69b] text-center font-bold">
+                </div>
+
+                <div>
+                    <label class="block text-xs text-[#fbe69b] mb-1 font-semibold">انتخاب آواتار:</label>
+                    <div id="avatar-selector" class="flex justify-center gap-2.5"></div>
+                </div>
+
+                <!-- Target Score Toggle -->
+                <div class="flex items-center justify-between bg-[#120204]/70 rounded-xl p-2 border border-[#d4af37]/30">
+                    <span class="text-xs text-[#fbe69b] font-semibold mr-2">امتیاز پایان بازی:</span>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="setTargetScore(5)" id="score-opt-5" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#3b040b] text-white/70 border border-transparent">۵ دست</button>
+                        <button type="button" onclick="setTargetScore(7)" id="score-opt-7" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#d4af37] text-[#2b0606] border border-[#fff0b3]">۷ دست</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="space-y-2.5">
+                <button onclick="startQuickBotGame()" class="w-full btn-gold py-3.5 rounded-2xl text-base flex items-center justify-center gap-2">
+                    <span>⚡</span> شروع بازی سریع با ربات‌ها
+                </button>
+
+                <div class="relative flex py-1 items-center">
+                    <div class="flex-grow border-t border-[#d4af37]/30"></div>
+                    <span class="flex-shrink mx-3 text-[11px] text-[#fbe69b]/60">یا بازی آنلاین با دوستان</span>
+                    <div class="flex-grow border-t border-[#d4af37]/30"></div>
+                </div>
+
+                <button onclick="createOnlineRoom()" class="w-full btn-crimson py-3 rounded-2xl text-sm font-bold flex items-center justify-center gap-2">
+                    <span>👑</span> ساخت اتاق آنلاین جدید
+                </button>
+
+                <div class="flex gap-2">
+                    <input id="room-code-input" type="text" maxlength="4" inputmode="numeric" placeholder="کد ۴ رقمی اتاق" class="flex-1 bg-[#120204] border border-[#d4af37]/60 rounded-xl px-3 py-2.5 text-center text-white font-bold tracking-widest text-sm focus:outline-none">
+                    <button onclick="joinOnlineRoom()" class="px-5 bg-[#0a4230] border border-[#00d2ff]/60 text-[#00d2ff] rounded-xl font-bold text-sm active:scale-95">ورود به اتاق</button>
+                </div>
+            </div>
+
+            <!-- Sound & Connection Status -->
+            <div class="mt-4 flex justify-between items-center text-[11px] text-white/65">
+                <span id="online-status-badge" class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span> در حال بررسی اتصال...
+                </span>
+                <button onclick="toggleSound()" id="lobby-sound-btn" class="text-[#fbe69b]">🔊 صدا روشن</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ONLINE WAITING ROOM ==================== -->
+    <div id="waiting-room-modal" class="fixed inset-0 z-40 velvet-table hidden flex-col items-center justify-center p-5">
+        <div class="w-full max-w-sm bg-[#2b050b]/95 border-2 border-[#d4af37] rounded-3xl p-6 text-center shadow-2xl">
+            <h2 class="text-xl font-black text-[#fbe69b] mb-1">اتاق بازی آنلاین</h2>
+            <p class="text-xs text-white/70 mb-4">کد زیر را برای دوستانتان ارسال کنید</p>
+
+            <div class="flex items-center justify-center gap-3 bg-[#120204] border border-[#d4af37] rounded-2xl py-3 px-4 mb-5">
+                <span id="display-room-code" class="text-3xl font-black tracking-[0.25em] text-[#00d2ff]">----</span>
+                <button onclick="copyRoomCode()" class="bg-[#d4af37]/20 text-[#fbe69b] border border-[#d4af37] px-3 py-1.5 rounded-lg text-xs font-bold active:scale-95">کپی کد</button>
+            </div>
+
+            <div id="waiting-players-list" class="grid grid-cols-2 gap-3 mb-5"></div>
+
+            <div class="space-y-2.5">
+                <button id="host-start-btn" onclick="fillWithBotsAndStart()" class="w-full btn-gold py-3 rounded-xl text-sm font-bold">
+                    پر کردن جای خالی با ربات و شروع بازی
+                </button>
+                <button onclick="leaveRoom()" class="w-full bg-white/10 text-white py-2.5 rounded-xl text-xs font-bold">انصراف و بازگشت</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN GAME SCREEN ==================== -->
+    <div id="game-screen" class="hidden flex-col w-full h-full relative velvet-table">
+
+        <!-- TOP HUD BAR -->
+        <header class="w-full h-16 luxury-bar border-b-2 flex items-center justify-between px-3 z-20 shrink-0 relative">
+            <div class="flex items-center gap-2">
+                <button onclick="openPauseMenu()" class="w-9 h-9 rounded-xl bg-gradient-to-b from-[#f3d270] to-[#9a6c0f] text-[#2b0606] font-black flex items-center justify-center shadow-md active:scale-95">
+                    ❚❚
+                </button>
+                <div class="flex flex-col leading-tight">
+                    <span class="inline-flex items-center gap-1 bg-rose-600/90 text-[10px] font-bold px-2 py-0.5 rounded-full w-fit">
+                        <span class="w-1.5 h-1.5 bg-white rounded-full live-dot"></span> زنده
+                    </span>
+                    <span class="text-[11px] text-[#fbe69b] font-bold mt-0.5">
+                        دست: <span id="hud-tricks-blue" class="text-[#00d2ff]">۰</span> - <span id="hud-tricks-red" class="text-[#ff3355]">۰</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-center absolute left-1/2 -translate-x-1/2 top-2">
+                <div class="score-pill-blue px-3.5 py-1 rounded-r-none rounded-l-full min-w-[46px] text-center -ml-2 z-0">
+                    <span id="hud-score-blue" class="text-lg font-black text-white">0</span>
+                </div>
+                <div class="hokm-medallion w-14 h-14 rounded-full flex items-center justify-center z-10 relative">
+                    <span id="hud-hokm-icon" class="text-3xl leading-none drop-shadow-lg text-white/30">؟</span>
+                    <span id="hud-hokm-label" class="absolute -bottom-3 bg-[#2b050b] border border-[#d4af37] text-[#fbe69b] text-[9px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">حکم</span>
+                </div>
+                <div class="score-pill-red px-3.5 py-1 rounded-l-none rounded-r-full min-w-[46px] text-center -mr-2 z-0">
+                    <span id="hud-score-red" class="text-lg font-black text-white">0</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-end leading-tight">
+                <span class="text-[11px] font-bold text-[#fbe69b]">راند <span id="hud-round-num">1</span></span>
+                <button id="hud-room-badge" onclick="copyRoomCode()" class="text-[10px] text-[#00d2ff] font-bold mt-0.5 bg-black/40 px-2 py-0.5 rounded border border-[#00d2ff]/40 hidden">
+                    اتاق: ----
+                </button>
+                <span id="hud-target-badge" class="text-[10px] text-white/70 mt-0.5">تا ۷ امتیاز</span>
+            </div>
+        </header>
+
+        <!-- PLAY AREA -->
+        <main class="flex-1 relative w-full overflow-hidden">
+
+            <!-- TOP PLAYER (PARTNER - TEAM BLUE) -->
+            <div class="absolute top-2 left-1/2 -translate-x-1/2 flex flex-col items-center z-10">
+                <div id="avatar-seat-2" class="avatar-frame w-14 h-14 relative flex items-center justify-center">
+                    <div class="w-full h-full rounded-full bg-[#0d354f] flex items-center justify-center text-3xl" id="avatar-icon-2">😎</div>
+                    <span id="hakem-crown-2" class="hidden absolute -top-3.5 text-xl drop-shadow">👑</span>
+                </div>
+                <div id="name-seat-2" class="mt-1 bg-black/75 border border-[#00d2ff] text-[#00d2ff] text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow">یار شما</div>
+                <div id="hand-seat-2" class="flex justify-center mt-1 h-7 relative"></div>
+            </div>
+
+            <!-- RIGHT PLAYER (OPPONENT - TEAM RED) -->
+            <div class="absolute right-2 top-[41%] -translate-y-1/2 flex flex-col items-center z-10">
+                <div id="avatar-seat-1" class="avatar-frame w-12 h-12 relative flex items-center justify-center">
+                    <div class="w-full h-full rounded-full bg-[#4a0e19] flex items-center justify-center text-2xl" id="avatar-icon-1">🦊</div>
+                    <span id="hakem-crown-1" class="hidden absolute -top-3.5 text-lg drop-shadow">👑</span>
+                </div>
+                <div id="name-seat-1" class="mt-1 bg-black/75 border border-[#ff3355] text-[#ff3355] text-[10px] font-bold px-2 py-0.5 rounded-full max-w-[68px] truncate">حریف ۱</div>
+                <div id="count-seat-1" class="text-[10px] text-[#fbe69b] font-bold mt-0.5 bg-black/50 px-1.5 rounded">۱۳ کارت</div>
+            </div>
+
+            <!-- LEFT PLAYER (OPPONENT - TEAM RED) -->
+            <div class="absolute left-2 top-[41%] -translate-y-1/2 flex flex-col items-center z-10">
+                <div id="avatar-seat-3" class="avatar-frame w-12 h-12 relative flex items-center justify-center">
+                    <div class="w-full h-full rounded-full bg-[#4a0e19] flex items-center justify-center text-2xl" id="avatar-icon-3">🐺</div>
+                    <span id="hakem-crown-3" class="hidden absolute -top-3.5 text-lg drop-shadow">👑</span>
+                </div>
+                <div id="name-seat-3" class="mt-1 bg-black/75 border border-[#ff3355] text-[#ff3355] text-[10px] font-bold px-2 py-0.5 rounded-full max-w-[68px] truncate">حریف ۲</div>
+                <div id="count-seat-3" class="text-[10px] text-[#fbe69b] font-bold mt-0.5 bg-black/50 px-1.5 rounded">۱۳ کارت</div>
+            </div>
+
+            <!-- CENTER TRICK AREA -->
+            <div class="absolute top-[41%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[250px] h-[250px] sm:w-[310px] sm:h-[310px] flex items-center justify-center pointer-events-none z-10">
+                <div id="trick-slot-2" class="absolute left-1/2 top-[16%] -translate-x-1/2 -translate-y-1/2 transition-all"></div>
+                <div id="trick-slot-1" class="absolute left-[74%] top-[48%] -translate-x-1/2 -translate-y-1/2 transition-all"></div>
+                <div id="trick-slot-3" class="absolute left-[26%] top-[48%] -translate-x-1/2 -translate-y-1/2 transition-all"></div>
+                <div id="trick-slot-0" class="absolute left-1/2 top-[78%] -translate-x-1/2 -translate-y-1/2 transition-all"></div>
+            </div>
+
+            <!-- TRANSPARENT HOKM SELECTION PANEL (Centered above player hand, NO blur/dimming over cards!) -->
+            <div id="hokm-panel" class="hidden fixed left-1/2 top-[43%] -translate-x-1/2 -translate-y-1/2 z-50 w-[290px] bg-[#2b050b]/95 border-2 border-[#d4af37] rounded-3xl p-4 text-center shadow-2xl">
+                <div class="text-xl mb-0.5">👑</div>
+                <h2 class="text-base font-black text-[#fbe69b]">شما حاکم هستید!</h2>
+                <p class="text-[11px] text-white/85 mb-3">با دیدن ۵ کارت پایین، حکم را انتخاب کنید:</p>
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="chooseHokm('S')" class="bg-white rounded-xl py-2.5 flex flex-col items-center justify-center border-2 border-[#d4af37] shadow active:scale-95">
+                        <span class="text-2xl text-slate-900 leading-none">♠</span>
+                        <span class="text-[10px] font-black text-slate-900 mt-1">پیک</span>
+                    </button>
+                    <button onclick="chooseHokm('H')" class="bg-white rounded-xl py-2.5 flex flex-col items-center justify-center border-2 border-[#d4af37] shadow active:scale-95">
+                        <span class="text-2xl text-rose-600 leading-none">♥</span>
+                        <span class="text-[10px] font-black text-rose-600 mt-1">دل</span>
+                    </button>
+                    <button onclick="chooseHokm('D')" class="bg-white rounded-xl py-2.5 flex flex-col items-center justify-center border-2 border-[#d4af37] shadow active:scale-95">
+                        <span class="text-2xl text-rose-600 leading-none">♦</span>
+                        <span class="text-[10px] font-black text-rose-600 mt-1">خشت</span>
+                    </button>
+                    <button onclick="chooseHokm('C')" class="bg-white rounded-xl py-2.5 flex flex-col items-center justify-center border-2 border-[#d4af37] shadow active:scale-95">
+                        <span class="text-2xl text-slate-900 leading-none">♣</span>
+                        <span class="text-[10px] font-black text-slate-900 mt-1">گشنیز</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- BOTTOM PLAYER INFO (YOU - TEAM BLUE) -->
+            <div class="absolute bottom-[122px] sm:bottom-[142px] left-4 flex items-center gap-2 z-20">
+                <div id="avatar-seat-0" class="avatar-frame w-12 h-12 sm:w-14 sm:h-14 relative flex items-center justify-center">
+                    <div class="w-full h-full rounded-full bg-[#0d354f] flex items-center justify-center text-2xl sm:text-3xl" id="avatar-icon-0">🦁</div>
+                    <span id="hakem-crown-0" class="hidden absolute -top-3.5 text-xl drop-shadow">👑</span>
+                </div>
+                <div class="flex flex-col">
+                    <div id="name-seat-0" class="bg-black/80 border border-[#d4af37] text-[#fbe69b] text-xs font-bold px-3 py-0.5 rounded-full shadow">شما</div>
+                    <span id="turn-hint-badge" class="hidden text-[10px] text-amber-300 font-bold mt-0.5 mr-1 animate-pulse">نوبت شماست!</span>
+                </div>
+            </div>
+
+            <!-- PLAYER'S FANNED HAND (Safe margins, overflow-visible, strictly LTR) -->
+            <div id="my-hand-container" dir="ltr" class="absolute bottom-0 left-0 right-0 h-[116px] sm:h-[136px] w-full overflow-visible flex items-end justify-center px-4 pb-2 z-30"></div>
+        </main>
+
+        <!-- BOTTOM BAR -->
+        <footer class="w-full h-12 luxury-bar border-t-2 flex items-center justify-between px-4 z-30 shrink-0">
+            <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-full border-2 border-[#d4af37] flex items-center justify-center text-xs font-black text-[#fbe69b]" id="turn-timer-val">۳۰</div>
+                <span class="text-[11px] text-[#fbe69b]/80 font-semibold">زمان نوبت</span>
+            </div>
+
+            <svg width="70" height="18" viewBox="0 0 100 24" class="opacity-80 fill-[#d4af37]">
+                <path d="M50 0 C58 10, 72 10, 95 12 C72 14, 58 14, 50 24 C42 14, 28 14, 5 12 C28 10, 42 10, 50 0 Z"/>
+            </svg>
+
+            <button onclick="sortMyHand()" class="flex items-center gap-1.5 bg-[#2b050b] border border-[#d4af37] text-[#fbe69b] px-3 py-1 rounded-full text-xs font-bold shadow active:scale-95">
+                <span>⇅</span> مرتب‌سازی
+            </button>
+        </footer>
+    </div>
+
+    <!-- ==================== ROUND / MATCH RESULT MODAL ==================== -->
+    <div id="result-modal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4 backdrop-blur-sm">
+        <div class="w-full max-w-xs bg-[#2b050b] border-2 border-[#d4af37] rounded-3xl p-6 text-center shadow-2xl">
+            <div id="result-emoji" class="text-5xl mb-2">🏆</div>
+            <h2 id="result-title" class="text-xl font-black text-[#fbe69b] mb-2">پایان دست</h2>
+            <p id="result-desc" class="text-sm text-white/90 mb-5 leading-relaxed"></p>
+            <button id="result-btn" onclick="handleResultContinue()" class="w-full btn-gold py-3 rounded-xl text-sm font-bold">ادامه بازی</button>
+        </div>
+    </div>
+
+    <!-- ==================== PAUSE MENU MODAL ==================== -->
+    <div id="pause-modal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4 backdrop-blur-sm">
+        <div class="w-full max-w-xs bg-[#2b050b] border-2 border-[#d4af37] rounded-3xl p-5 text-center shadow-2xl space-y-3">
+            <h2 class="text-lg font-black text-[#fbe69b] mb-2">تنظیمات بازی</h2>
+            <button onclick="toggleSound()" id="pause-sound-btn" class="w-full bg-[#120204] border border-[#d4af37]/50 text-[#fbe69b] py-3 rounded-xl text-sm font-bold">🔊 صدا: روشن</button>
+            <button onclick="closePauseMenu()" class="w-full btn-gold py-3 rounded-xl text-sm font-bold">ادامه بازی</button>
+            <button onclick="exitToLobby()" class="w-full bg-rose-900/80 border border-rose-500/50 text-white py-3 rounded-xl text-sm font-bold">خروج به لابی</button>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast-msg" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] bg-black/90 border border-[#d4af37] text-[#fbe69b] text-xs font-bold px-4 py-2 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <!-- ==================== FIREBASE + GAME ENGINE ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ---------- Constants ----------
+        const SUITS = ['S', 'H', 'D', 'C'];
+        const SUIT_META = {
+            'S': { name: 'پیک', symbol: '♠', color: 'black-suit' },
+            'H': { name: 'دل', symbol: '♥', color: 'red-suit' },
+            'D': { name: 'خشت', symbol: '♦', color: 'red-suit' },
+            'C': { name: 'گشنیز', symbol: '♣', color: 'black-suit' }
+        };
+        const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+        const RANK_VALUES = { '2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,'J':11,'Q':12,'K':13,'A':14 };
+        const AVATARS = ['🦁','🐯','🦅','👑','😎','🦊'];
+        const BOT_NAMES = ['آرش', 'سارا', 'کیان', 'نگار', 'امیر', 'مهسا'];
+
+        // Standard playing card pip coordinates (percent of .card-pip-area)
+        const PIP_LAYOUTS = {
+            '2':  [[50,18],[50,82,1]],
+            '3':  [[50,18],[50,50],[50,82,1]],
+            '4':  [[28,18],[72,18],[28,82,1],[72,82,1]],
+            '5':  [[28,18],[72,18],[50,50],[28,82,1],[72,82,1]],
+            '6':  [[28,18],[72,18],[28,50],[72,50],[28,82,1],[72,82,1]],
+            '7':  [[28,18],[72,18],[50,34],[28,50],[72,50],[28,82,1],[72,82,1]],
+            '8':  [[28,18],[72,18],[50,34],[28,50],[72,50],[50,66,1],[28,82,1],[72,82,1]],
+            '9':  [[28,16],[72,16],[28,39],[72,39],[50,50],[28,61,1],[72,61,1],[28,84,1],[72,84,1]],
+            '10': [[28,16],[72,16],[50,28],[28,39],[72,39],[28,61,1],[72,61,1],[50,72,1],[28,84,1],[72,84,1]]
+        };
+
+        // ---------- Audio Engine ----------
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function playTone(freq = 420, duration = 0.08, type = 'triangle', gainVal = 0.08) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function sfxCardPlay() { playTone(320, 0.09, 'sine', 0.12); }
+        function sfxWinTrick() { playTone(520, 0.12, 'triangle', 0.1); setTimeout(() => playTone(680, 0.18, 'triangle', 0.1), 100); }
+        function sfxHokm() { playTone(440, 0.12); setTimeout(() => playTone(554, 0.15), 110); setTimeout(() => playTone(659, 0.25), 220); }
+
+        // ---------- Firebase Setup (Graceful Fallback) ----------
+        let db = null, auth = null, currentUser = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'hokm-royal-app';
+
+        async function initFirebase() {
+            const badge = document.getElementById('online-status-badge');
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> حالت محلی / بازی سریع فعال`;
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> سرور آنلاین متصل شد`;
+            } catch (err) {
+                console.warn('Firebase fallback:', err);
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> حالت بازی سریع فعال`;
+            }
+        }
+        initFirebase();
+
+        // ---------- Game State ----------
+        let selectedAvatar = AVATARS[0];
+        let targetScore = 7;
+        let isOnlineMode = false;
+        let roomCode = null;
+        let roomUnsub = null;
+        let mySeat = 0;
+        let timerInterval = null;
+        let timeLeft = 30;
+        let isBusy = false;
+        let gameState = null;
+
+        function toFaDigits(num) {
+            return String(num).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast-msg');
+            t.textContent = msg;
+            t.classList.remove('opacity-0');
+            setTimeout(() => t.classList.add('opacity-0'), 2200);
+        }
+
+        // Render Avatar Selector
+        const avatarSelector = document.getElementById('avatar-selector');
+        AVATARS.forEach((av, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-10 h-10 rounded-full text-2xl flex items-center justify-center border-2 transition-all ${i === 0 ? 'border-[#fbe69b] bg-[#d4af37]/30 scale-110' : 'border-white/20 bg-black/40'}`;
+            btn.textContent = av;
+            btn.onclick = () => {
+                selectedAvatar = av;
+                Array.from(avatarSelector.children).forEach(c => c.className = 'w-10 h-10 rounded-full text-2xl flex items-center justify-center border-2 transition-all border-white/20 bg-black/40');
+                btn.className = 'w-10 h-10 rounded-full text-2xl flex items-center justify-center border-2 transition-all border-[#fbe69b] bg-[#d4af37]/30 scale-110';
+            };
+            avatarSelector.appendChild(btn);
+        });
+
+        window.setTargetScore = (score) => {
+            targetScore = score;
+            document.getElementById('score-opt-5').className = score === 5 ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#d4af37] text-[#2b0606] border border-[#fff0b3]' : 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#3b040b] text-white/70 border border-transparent';
+            document.getElementById('score-opt-7').className = score === 7 ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#d4af37] text-[#2b0606] border border-[#fff0b3]' : 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#3b040b] text-white/70 border border-transparent';
+        };
+
+        window.toggleSound = () => {
+            soundEnabled = !soundEnabled;
+            document.getElementById('lobby-sound-btn').textContent = soundEnabled ? '🔊 صدا روشن' : '🔇 صدا خاموش';
+            document.getElementById('pause-sound-btn').textContent = soundEnabled ? '🔊 صدا: روشن' : '🔇 صدا: خاموش';
+        };
+
+        window.openPauseMenu = () => document.getElementById('pause-modal').classList.replace('hidden', 'flex');
+        window.closePauseMenu = () => document.getElementById('pause-modal').classList.replace('flex', 'hidden');
+
+        window.copyRoomCode = () => {
+            if (!roomCode) return;
+            const el = document.createElement('textarea');
+            el.value = roomCode;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast(`کد اتاق ${roomCode} کپی شد!`);
+        };
+
+        window.exitToLobby = () => {
+            clearInterval(timerInterval);
+            if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+            isOnlineMode = false;
+            roomCode = null;
+            document.getElementById('hokm-panel').classList.add('hidden');
+            document.getElementById('pause-modal').classList.replace('flex', 'hidden');
+            document.getElementById('result-modal').classList.replace('flex', 'hidden');
+            document.getElementById('game-screen').classList.replace('flex', 'hidden');
+            document.getElementById('waiting-room-modal').classList.replace('flex', 'hidden');
+            document.getElementById('lobby-screen').classList.remove('hidden');
+        };
+
+        // ---------- Deck Helpers ----------
+        function createDeck() {
+            const deck = [];
+            for (const suit of SUITS) {
+                for (const rank of RANKS) {
+                    deck.push({ id: `${suit}${rank}`, suit, rank, value: RANK_VALUES[rank] });
+                }
+            }
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            return deck;
+        }
+
+        function sortCards(cards, hokm = null) {
+            const suitOrder = { 'S': 0, 'H': 1, 'D': 2, 'C': 3 };
+            return [...cards].sort((a, b) => {
+                if (hokm) {
+                    if (a.suit === hokm && b.suit !== hokm) return -1;
+                    if (b.suit === hokm && a.suit !== hokm) return 1;
+                }
+                if (suitOrder[a.suit] !== suitOrder[b.suit]) return suitOrder[a.suit] - suitOrder[b.suit];
+                return b.value - a.value;
+            });
+        }
+
+        function relativeSeat(absSeat) {
+            return (absSeat - mySeat + 4) % 4;
+        }
+
+        function getPlayerName() {
+            const val = document.getElementById('player-name-input').value.trim();
+            return val || 'شما';
+        }
+
+        // ---------- Quick Bot Game ----------
+        window.startQuickBotGame = () => {
+            isOnlineMode = false;
+            roomCode = null;
+            mySeat = 0;
+            const players = [
+                { name: getPlayerName(), avatar: selectedAvatar, isBot: false, uid: 'local' },
+                { name: BOT_NAMES[0], avatar: '🦊', isBot: true, uid: 'bot1' },
+                { name: BOT_NAMES[1], avatar: '😎', isBot: true, uid: 'bot2' },
+                { name: BOT_NAMES[2], avatar: '🐺', isBot: true, uid: 'bot3' }
+            ];
+            initNewMatch(players, targetScore);
+            document.getElementById('lobby-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.replace('hidden', 'flex');
+            document.getElementById('hud-room-badge').classList.add('hidden');
+            startNewRound();
+        };
+
+        // ---------- Real Online Multiplayer (Firebase Firestore) ----------
+        window.createOnlineRoom = async () => {
+            if (!db || !currentUser) {
+                showToast('سرور آنلاین در این محیط در دسترس نیست؛ لطفاً بازی سریع را امتحان کنید.');
+                return;
+            }
+            const code = String(Math.floor(1000 + Math.random() * 9000));
+            roomCode = code;
+            isOnlineMode = true;
+            mySeat = 0;
+            const players = [
+                { name: getPlayerName(), avatar: selectedAvatar, isBot: false, uid: currentUser.uid },
+                null, null, null
+            ];
+            try {
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'hokm_rooms', code);
+                await setDoc(roomRef, {
+                    code,
+                    hostUid: currentUser.uid,
+                    status: 'waiting',
+                    targetScore,
+                    players,
+                    gameState: null,
+                    updatedAt: Date.now()
+                });
+                subscribeToRoom(code);
+                document.getElementById('lobby-screen').classList.add('hidden');
+                document.getElementById('waiting-room-modal').classList.replace('hidden', 'flex');
+            } catch (e) {
+                console.error(e);
+                showToast('خطا در ساخت اتاق آنلاین!');
+            }
+        };
+
+        window.joinOnlineRoom = async () => {
+            if (!db || !currentUser) {
+                showToast('سرور آنلاین در این محیط در دسترس نیست.');
+                return;
+            }
+            const code = document.getElementById('room-code-input').value.trim();
+            if (code.length !== 4) {
+                showToast('لطفاً کد ۴ رقمی معتبر وارد کنید.');
+                return;
+            }
+            try {
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'hokm_rooms', code);
+                const snap = await getDoc(roomRef);
+                if (!snap.exists()) {
+                    showToast('اتاقی با این کد پیدا نشد!');
+                    return;
+                }
+                const data = snap.data();
+                let seat = data.players.findIndex(p => p && p.uid === currentUser.uid);
+                if (seat === -1) {
+                    seat = data.players.findIndex(p => !p);
+                    if (seat === -1) {
+                        showToast('این اتاق پر است!');
+                        return;
+                    }
+                    data.players[seat] = { name: getPlayerName(), avatar: selectedAvatar, isBot: false, uid: currentUser.uid };
+                    await updateDoc(roomRef, { players: data.players, updatedAt: Date.now() });
+                }
+                roomCode = code;
+                isOnlineMode = true;
+                mySeat = seat;
+                subscribeToRoom(code);
+                document.getElementById('lobby-screen').classList.add('hidden');
+                document.getElementById('waiting-room-modal').classList.replace('hidden', 'flex');
+            } catch (e) {
+                console.error(e);
+                showToast('خطا در ورود به اتاق!');
+            }
+        };
+
+        window.leaveRoom = () => exitToLobby();
+
+        window.fillWithBotsAndStart = async () => {
+            if (!db || !roomCode) return;
+            try {
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'hokm_rooms', roomCode);
+                const snap = await getDoc(roomRef);
+                if (!snap.exists()) return;
+                const data = snap.data();
+                for (let i = 0; i < 4; i++) {
+                    if (!data.players[i]) {
+                        data.players[i] = { name: BOT_NAMES[i], avatar: AVATARS[(i + 1) % AVATARS.length], isBot: true, uid: `bot${i}` };
+                    }
+                }
+                initNewMatch(data.players, data.targetScore);
+                dealFirstFive();
+                await updateDoc(roomRef, {
+                    players: data.players,
+                    status: 'playing',
+                    gameState: JSON.stringify(gameState),
+                    updatedAt: Date.now()
+                });
+            } catch (e) {
+                console.error(e);
+                showToast('خطا در شروع بازی!');
+            }
+        };
+
+        function subscribeToRoom(code) {
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'hokm_rooms', code);
+            if (roomUnsub) roomUnsub();
+            roomUnsub = onSnapshot(roomRef, (snap) => {
+                if (!snap.exists()) return;
+                const data = snap.data();
+                document.getElementById('display-room-code').textContent = code;
+                document.getElementById('hud-room-badge').textContent = `اتاق: ${code}`;
+                document.getElementById('hud-room-badge').classList.remove('hidden');
+
+                if (data.status === 'waiting') {
+                    const list = document.getElementById('waiting-players-list');
+                    list.innerHTML = '';
+                    data.players.forEach((p, idx) => {
+                        const div = document.createElement('div');
+                        div.className = `p-3 rounded-2xl border ${p ? 'border-[#d4af37] bg-[#1a0408]' : 'border-dashed border-white/25 bg-black/30'} flex flex-col items-center`;
+                        div.innerHTML = p
+                            ? `<span class="text-2xl">${p.avatar}</span><span class="text-xs font-bold text-[#fbe69b] mt-1">${p.name}</span><span class="text-[10px] ${idx % 2 === 0 ? 'text-[#00d2ff]' : 'text-[#ff3355]'}">${idx % 2 === 0 ? 'تیم آبی' : 'تیم قرمز'}</span>`
+                            : `<span class="text-xl opacity-30">?</span><span class="text-[11px] text-white/40 mt-1">منتظر بازیکن...</span>`;
+                        list.appendChild(div);
+                    });
+                    document.getElementById('host-start-btn').style.display = (currentUser && data.hostUid === currentUser.uid) ? 'block' : 'none';
+                } else if (data.status === 'playing' && data.gameState) {
+                    document.getElementById('waiting-room-modal').classList.replace('flex', 'hidden');
+                    document.getElementById('game-screen').classList.replace('hidden', 'flex');
+                    gameState = JSON.parse(data.gameState);
+                    renderGame();
+                    checkBotOrHokmAction();
+                }
+            }, (err) => console.error('Room snapshot error:', err));
+        }
+
+        async function syncStateToCloud() {
+            if (!isOnlineMode || !db || !roomCode) return;
+            try {
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'hokm_rooms', roomCode);
+                await updateDoc(roomRef, { gameState: JSON.stringify(gameState), updatedAt: Date.now() });
+            } catch (e) {
+                console.error('Sync error:', e);
+            }
+        }
+
+        // ---------- Core Hokm Logic ----------
+        function initNewMatch(players, tScore) {
+            gameState = {
+                players,
+                targetScore: tScore,
+                scores: [0, 0],
+                round: 1,
+                hakem: Math.floor(Math.random() * 4),
+                phase: 'hokm_select',
+                hokm: null,
+                deck: [],
+                hands: [[], [], [], []],
+                currentTrick: [],
+                tricks: [0, 0],
+                turn: 0,
+                lastResult: null
+            };
+        }
+
+        function dealFirstFive() {
+            const deck = createDeck();
+            gameState.hands = [[], [], [], []];
+            for (let i = 0; i < 5; i++) {
+                for (let s = 0; s < 4; s++) {
+                    gameState.hands[s].push(deck.pop());
+                }
+            }
+            gameState.deck = deck;
+            gameState.hokm = null;
+            gameState.tricks = [0, 0];
+            gameState.currentTrick = [];
+            gameState.turn = gameState.hakem;
+            gameState.phase = 'hokm_select';
+        }
+
+        function dealRemainingCards() {
+            for (let s = 0; s < 4; s++) {
+                for (let i = 0; i < 8; i++) {
+                    gameState.hands[s].push(gameState.deck.pop());
+                }
+                gameState.hands[s] = sortCards(gameState.hands[s], gameState.hokm);
+            }
+            gameState.phase = 'playing';
+            gameState.turn = gameState.hakem;
+        }
+
+        function startNewRound() {
+            dealFirstFive();
+            renderGame();
+            syncStateToCloud();
+            checkBotOrHokmAction();
+        }
+
+        window.chooseHokm = (suit) => {
+            if (!gameState || gameState.phase !== 'hokm_select' || gameState.turn !== mySeat) return;
+            document.getElementById('hokm-panel').classList.add('hidden');
+            sfxHokm();
+            gameState.hokm = suit;
+            dealRemainingCards();
+            showToast(`حکم «${SUIT_META[suit].name}» انتخاب شد!`);
+            renderGame();
+            syncStateToCloud();
+            checkBotOrHokmAction();
+        };
+
+        window.sortMyHand = () => {
+            if (!gameState) return;
+            gameState.hands[mySeat] = sortCards(gameState.hands[mySeat], gameState.hokm);
+            playTone(600, 0.05);
+            renderMyHand();
+        };
+
+        function getLeadSuit() {
+            return gameState.currentTrick.length > 0 ? gameState.currentTrick[0].card.suit : null;
+        }
+
+        function getLegalCards(seat) {
+            const hand = gameState.hands[seat];
+            const lead = getLeadSuit();
+            if (!lead) return hand;
+            const matching = hand.filter(c => c.suit === lead);
+            return matching.length > 0 ? matching : hand;
+        }
+
+        function playCard(seat, cardId) {
+            if (isBusy || gameState.phase !== 'playing' || gameState.turn !== seat) return;
+            const legal = getLegalCards(seat);
+            const cardIdx = gameState.hands[seat].findIndex(c => c.id === cardId);
+            if (cardIdx === -1) return;
+            const card = gameState.hands[seat][cardIdx];
+            if (!legal.some(c => c.id === card.id)) {
+                if (seat === mySeat) showToast(`باید خال زمینه (${SUIT_META[getLeadSuit()].name}) بازی کنید!`);
+                return;
+            }
+
+            sfxCardPlay();
+            gameState.hands[seat].splice(cardIdx, 1);
+            gameState.currentTrick.push({ seat, card });
+            renderGame();
+
+            if (gameState.currentTrick.length === 4) {
+                isBusy = true;
+                syncStateToCloud();
+                setTimeout(() => resolveTrick(), 900);
+            } else {
+                gameState.turn = (gameState.turn + 1) % 4;
+                syncStateToCloud();
+                renderGame();
+                checkBotOrHokmAction();
+            }
+        }
+
+        function getTrickWinner(trick, hokm) {
+            const leadSuit = trick[0].card.suit;
+            let best = trick[0];
+            for (let i = 1; i < trick.length; i++) {
+                const curr = trick[i];
+                const bestIsHokm = best.card.suit === hokm;
+                const currIsHokm = curr.card.suit === hokm;
+                if (currIsHokm && !bestIsHokm) {
+                    best = curr;
+                } else if (currIsHokm && bestIsHokm && curr.card.value > best.card.value) {
+                    best = curr;
+                } else if (!currIsHokm && !bestIsHokm && curr.card.suit === leadSuit && curr.card.value > best.card.value) {
+                    best = curr;
+                }
+            }
+            return best.seat;
+        }
+
+        function resolveTrick() {
+            const winnerSeat = getTrickWinner(gameState.currentTrick, gameState.hokm);
+            const winningTeam = winnerSeat % 2;
+            gameState.tricks[winningTeam]++;
+            sfxWinTrick();
+
+            gameState.currentTrick = [];
+            gameState.turn = winnerSeat;
+            isBusy = false;
+
+            if (gameState.tricks[0] >= 7 || gameState.tricks[1] >= 7) {
+                finishRound(winningTeam);
+            } else {
+                renderGame();
+                syncStateToCloud();
+                checkBotOrHokmAction();
+            }
+        }
+
+        function finishRound(winningTeam) {
+            const losingTeam = 1 - winningTeam;
+            const hakemTeam = gameState.hakem % 2;
+            let pts = 1;
+            let title = winningTeam === (mySeat % 2) ? '🎉 تبریک! دست را بردید' : 'دست را باختید!';
+            let extra = '';
+
+            if (gameState.tricks[losingTeam] === 0) {
+                if (hakemTeam !== winningTeam) {
+                    pts = 3;
+                    extra = ' (حاکم کُت شد! ۳ امتیاز)';
+                } else {
+                    pts = 2;
+                    extra = ' (کُت! ۲ امتیاز)';
+                }
+            }
+
+            gameState.scores[winningTeam] += pts;
+            if (winningTeam !== hakemTeam) {
+                gameState.hakem = (gameState.hakem + 1) % 4;
+            }
+
+            const winnerName = winningTeam === (mySeat % 2) ? 'تیم آبی (شما)' : 'تیم قرمز (حریف)';
+            gameState.lastResult = {
+                title,
+                desc: `${winnerName} با نتیجه ${toFaDigits(gameState.tricks[winningTeam])} - ${toFaDigits(gameState.tricks[losingTeam])} برنده شد${extra}.`,
+                isMatchEnd: gameState.scores[winningTeam] >= gameState.targetScore,
+                winningTeam
+            };
+
+            gameState.phase = gameState.lastResult.isMatchEnd ? 'match_end' : 'round_end';
+            gameState.round++;
+            renderGame();
+            syncStateToCloud();
+        }
+
+        window.handleResultContinue = () => {
+            document.getElementById('result-modal').classList.replace('flex', 'hidden');
+            if (gameState.phase === 'match_end') {
+                exitToLobby();
+            } else {
+                startNewRound();
+            }
+        };
+
+        // ---------- Bot AI & Turn Timer ----------
+        function checkBotOrHokmAction() {
+            clearInterval(timerInterval);
+            if (!gameState) return;
+
+            const hokmPanel = document.getElementById('hokm-panel');
+            if (gameState.phase === 'hokm_select') {
+                if (gameState.turn === mySeat) {
+                    hokmPanel.classList.remove('hidden');
+                } else {
+                    hokmPanel.classList.add('hidden');
+                    if (gameState.players[gameState.turn].isBot && (!isOnlineMode || mySeat === 0)) {
+                        setTimeout(() => {
+                            const hand = gameState.hands[gameState.turn];
+                            const counts = { S:0, H:0, D:0, C:0 };
+                            hand.forEach(c => counts[c.suit] += (c.value >= 12 ? 2 : 1));
+                            const bestSuit = Object.keys(counts).sort((a,b) => counts[b] - counts[a])[0];
+                            gameState.hokm = bestSuit;
+                            dealRemainingCards();
+                            sfxHokm();
+                            showToast(`${gameState.players[gameState.turn].name} حکم «${SUIT_META[bestSuit].name}» را انتخاب کرد`);
+                            renderGame();
+                            syncStateToCloud();
+                            checkBotOrHokmAction();
+                        }, 900);
+                    }
+                }
+                return;
+            }
+
+            hokmPanel.classList.add('hidden');
+
+            if (gameState.phase === 'playing') {
+                timeLeft = 30;
+                document.getElementById('turn-timer-val').textContent = toFaDigits(timeLeft);
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    document.getElementById('turn-timer-val').textContent = toFaDigits(Math.max(0, timeLeft));
+                    if (timeLeft <= 0 && gameState.turn === mySeat) {
+                        clearInterval(timerInterval);
+                        const legal = getLegalCards(mySeat);
+                        if (legal.length > 0) playCard(mySeat, legal[0].id);
+                    }
+                }, 1000);
+
+                const activePlayer = gameState.players[gameState.turn];
+                if (activePlayer.isBot && (!isOnlineMode || mySeat === 0)) {
+                    setTimeout(() => {
+                        const legal = getLegalCards(gameState.turn);
+                        if (legal.length === 0) return;
+                        const lead = getLeadSuit();
+                        let chosen = legal[0];
+                        if (!lead) {
+                            chosen = [...legal].sort((a,b) => b.value - a.value)[0];
+                        } else {
+                            const hasLead = legal.some(c => c.suit === lead);
+                            if (hasLead) {
+                                chosen = [...legal].sort((a,b) => b.value - a.value)[0];
+                            } else {
+                                const trumps = legal.filter(c => c.suit === gameState.hokm);
+                                chosen = trumps.length > 0
+                                    ? trumps.sort((a,b) => a.value - b.value)[0]
+                                    : [...legal].sort((a,b) => a.value - b.value)[0];
+                            }
+                        }
+                        playCard(gameState.turn, chosen.id);
+                    }, 700 + Math.random() * 400);
+                }
+            }
+        }
+
+        // ---------- Card & Hand Rendering ----------
+        function buildCardInnerHTML(card, isTrick = false) {
+            const meta = SUIT_META[card.suit];
+            const rank = card.rank;
+            let centerHTML = '';
+
+            if (rank === 'A') {
+                centerHTML = `
+                    <div class="card-pip-area flex items-center justify-center">
+                        <span class="${isTrick ? 'text-5xl' : 'text-3xl'} leading-none">${meta.symbol}</span>
+                    </div>
+                `;
+            } else if (rank === 'J' || rank === 'Q' || rank === 'K') {
+                const icon = rank === 'K' ? '♛' : rank === 'Q' ? '♕' : '♞';
+                centerHTML = `
+                    <div class="court-frame">
+                        <span class="${isTrick ? 'text-2xl' : 'text-base'} leading-none opacity-85">${icon}</span>
+                        <span class="${isTrick ? 'text-xl' : 'text-sm'} font-black leading-none mt-0.5">${rank}</span>
+                        <span class="${isTrick ? 'text-lg' : 'text-xs'} leading-none mt-0.5">${meta.symbol}</span>
+                    </div>
+                `;
+            } else {
+                const coords = PIP_LAYOUTS[rank] || [[50,50]];
+                const pips = coords.map(([x, y, flip]) =>
+                    `<span class="pip ${isTrick ? 'pip-large' : ''} ${flip ? 'pip-flip' : ''}" style="left:${x}%;top:${y}%;">${meta.symbol}</span>`
+                ).join('');
+                centerHTML = `<div class="card-pip-area">${pips}</div>`;
+            }
+
+            return `
+                <div class="card-corner self-start">
+                    <span class="rank-txt">${rank}</span>
+                    <span class="suit-txt">${meta.symbol}</span>
+                </div>
+                ${centerHTML}
+                <div class="card-corner self-end rotate-180">
+                    <span class="rank-txt">${rank}</span>
+                    <span class="suit-txt">${meta.symbol}</span>
+                </div>
+            `;
+        }
+
+        function renderTrickCardHTML(card, rotation = 0, zIdx = 10) {
+            const meta = SUIT_META[card.suit];
+            return `
+                <div class="card-front ${meta.color} trick-card" style="transform: rotate(${rotation}deg); z-index: ${zIdx};">
+                    ${buildCardInnerHTML(card, true)}
+                </div>
+            `;
+        }
+
+        function renderMyHand() {
+            const container = document.getElementById('my-hand-container');
+            container.innerHTML = '';
+            const hand = gameState.hands[mySeat] || [];
+            const isMyTurn = gameState.phase === 'playing' && gameState.turn === mySeat && !isBusy;
+            const legalIds = isMyTurn ? new Set(getLegalCards(mySeat).map(c => c.id)) : new Set();
+
+            const count = hand.length;
+            if (count === 0) return;
+
+            const isDesktop = window.innerWidth >= 640;
+            const cardWidth = isDesktop ? 72 : 56;
+            const cardHeight = isDesktop ? 104 : 82;
+
+            // Exact dynamic spread calculation so all 13 cards stay strictly inside mobile margins
+            const maxSpread = Math.max(120, Math.min(window.innerWidth - 96, 460));
+            const step = count > 1 ? Math.min(34, maxSpread / (count - 1)) : 0;
+            const totalSpread = (count - 1) * step;
+            const startX = -totalSpread / 2;
+            const maxAngle = count > 1 ? Math.min(14, count * 1.15) : 0;
+
+            hand.forEach((card, idx) => {
+                const meta = SUIT_META[card.suit];
+                const isLegal = !isMyTurn || legalIds.has(card.id);
+                const el = document.createElement('div');
+                const offsetX = startX + idx * step;
+                const norm = count > 1 ? (idx - (count - 1) / 2) / ((count - 1) / 2) : 0;
+                const angle = norm * maxAngle;
+                const dropY = norm * norm * 14;
+
+                el.dir = 'ltr';
+                el.className = `card-front ${meta.color} ${isMyTurn && isLegal ? 'playable-card' : ''} ${isMyTurn && !isLegal ? 'disabled-card' : ''}`;
+                el.style.width = `${cardWidth}px`;
+                el.style.height = `${cardHeight}px`;
+                el.style.left = `calc(50% - ${cardWidth / 2}px)`;
+                el.style.bottom = `${18 - dropY}px`;
+                el.style.transform = `translateX(${offsetX}px) rotate(${angle}deg)`;
+                el.style.zIndex = idx + 1;
+
+                el.innerHTML = buildCardInnerHTML(card, false);
+
+                el.onclick = () => {
+                    if (gameState.phase === 'playing' && gameState.turn === mySeat) {
+                        playCard(mySeat, card.id);
+                    }
+                };
+                container.appendChild(el);
+            });
+        }
+
+        function renderGame() {
+            if (!gameState) return;
+            const myTeam = mySeat % 2;
+            const oppTeam = 1 - myTeam;
+
+            document.getElementById('hud-score-blue').textContent = toFaDigits(gameState.scores[myTeam]);
+            document.getElementById('hud-score-red').textContent = toFaDigits(gameState.scores[oppTeam]);
+            document.getElementById('hud-tricks-blue').textContent = toFaDigits(gameState.tricks[myTeam]);
+            document.getElementById('hud-tricks-red').textContent = toFaDigits(gameState.tricks[oppTeam]);
+            document.getElementById('hud-round-num').textContent = toFaDigits(gameState.round);
+            document.getElementById('hud-target-badge').textContent = `تا ${toFaDigits(gameState.targetScore)} امتیاز`;
+
+            const hIcon = document.getElementById('hud-hokm-icon');
+            const hLabel = document.getElementById('hud-hokm-label');
+            if (gameState.hokm) {
+                const m = SUIT_META[gameState.hokm];
+                hIcon.textContent = m.symbol;
+                hIcon.className = `text-3xl leading-none drop-shadow-lg ${m.color === 'red-suit' ? 'text-rose-500' : 'text-white'}`;
+                hLabel.textContent = m.name;
+            } else {
+                hIcon.textContent = '؟';
+                hIcon.className = 'text-2xl text-white/40';
+                hLabel.textContent = 'انتخاب حکم';
+            }
+
+            document.getElementById('turn-hint-badge').classList.toggle('hidden', !(gameState.phase === 'playing' && gameState.turn === mySeat));
+
+            for (let s = 0; s < 4; s++) {
+                const r = relativeSeat(s);
+                const p = gameState.players[s];
+                document.getElementById(`avatar-icon-${r}`).textContent = p.avatar;
+                document.getElementById(`name-seat-${r}`).textContent = p.name;
+                document.getElementById(`hakem-crown-${r}`).classList.toggle('hidden', gameState.hakem !== s);
+                document.getElementById(`avatar-seat-${r}`).classList.toggle('avatar-active', gameState.turn === s && gameState.phase === 'playing');
+                if (r === 1 || r === 3) {
+                    document.getElementById(`count-seat-${r}`).textContent = `${toFaDigits(gameState.hands[s].length)} کارت`;
+                }
+            }
+
+            // Partner card backs
+            const topHand = document.getElementById('hand-seat-2');
+            topHand.innerHTML = '';
+            const partnerSeat = (mySeat + 2) % 4;
+            const pCount = gameState.hands[partnerSeat].length;
+            for (let i = 0; i < Math.min(pCount, 13); i++) {
+                const cb = document.createElement('div');
+                cb.className = 'card-back w-5 h-7 -mx-1.5';
+                topHand.appendChild(cb);
+            }
+
+            // Played cards in center
+            for (let r = 0; r < 4; r++) {
+                document.getElementById(`trick-slot-${r}`).innerHTML = '';
+            }
+            const trickAngles = { 0: -3, 1: 8, 2: 2, 3: -9 };
+            gameState.currentTrick.forEach((item, idx) => {
+                const r = relativeSeat(item.seat);
+                const slot = document.getElementById(`trick-slot-${r}`);
+                slot.style.zIndex = 10 + idx;
+                slot.innerHTML = renderTrickCardHTML(item.card, trickAngles[r] || 0, 10 + idx);
+            });
+
+            renderMyHand();
+
+            if (gameState.phase === 'round_end' || gameState.phase === 'match_end') {
+                const rm = document.getElementById('result-modal');
+                document.getElementById('result-emoji').textContent = gameState.lastResult.winningTeam === myTeam ? '🏆' : '😔';
+                document.getElementById('result-title').textContent = gameState.lastResult.isMatchEnd ? 'پایان مسابقه!' : gameState.lastResult.title;
+                document.getElementById('result-desc').textContent = gameState.lastResult.desc;
+                document.getElementById('result-btn').textContent = gameState.lastResult.isMatchEnd ? 'بازگشت به لابی' : 'شروع دست بعدی';
+                rm.classList.replace('hidden', 'flex');
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            if (gameState && document.getElementById('game-screen').classList.contains('flex')) {
+                renderMyHand();
+            }
+        });
+    </script>
+</body>
+</html>
