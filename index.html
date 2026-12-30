@@ -377,6 +377,16 @@
                 </div>
             </div>
 
+            <div class="mt-4 bg-[#120204]/80 border border-[#d4af37]/40 rounded-2xl p-3">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-[#fbe69b]">اتاق‌های باز و در انتظار بازیکن</span>
+                    <button type="button" onclick="refreshOpenRooms()" class="text-[11px] text-[#00d2ff] font-bold active:scale-95">↻ بروزرسانی</button>
+                </div>
+                <div id="open-rooms-list" class="space-y-1.5 max-h-36 overflow-y-auto text-xs">
+                    <div class="text-white/50 text-center py-2">در حال بارگذاری اتاق‌ها...</div>
+                </div>
+            </div>
+
             <div class="mt-4 flex justify-between items-center text-[11px] text-white/65">
                 <span id="online-status-badge" class="flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-amber-400"></span> در حال اتصال به سرور...
@@ -777,6 +787,24 @@
                 socket.on('error_msg', (msg) => {
                     showToast(msg);
                 });
+
+                socket.on('rooms_list', (list) => {
+                    const el = document.getElementById('open-rooms-list');
+                    if (!el) return;
+                    if (!list || list.length === 0) {
+                        el.innerHTML = '<div class="text-white/50 text-center py-2">در حال حاضر اتاق تکمیل‌نشده‌ای نیست.</div>';
+                        return;
+                    }
+                    el.innerHTML = list.map(r => `
+                        <div class="flex items-center justify-between bg-[#1c0408] border border-[#d4af37]/30 rounded-xl px-2.5 py-2">
+                            <div class="flex flex-col leading-tight">
+                                <span class="font-bold text-[#fbe69b]">اتاق ${r.code} <span class="text-white/60 font-normal">(${r.hostName})</span></span>
+                                <span class="text-[10px] text-[#00d2ff]">${toFaDigits(r.count)}/۴ بازیکن • تا ${toFaDigits(r.targetScore)} امتیاز</span>
+                            </div>
+                            <button type="button" onclick="joinRoomByCode('${r.code}')" class="bg-[#d4af37] text-[#2b0606] font-black px-3 py-1 rounded-lg text-[11px] active:scale-95">عضویت</button>
+                        </div>
+                    `).join('');
+                });
             } catch (err) {
                 console.warn('Socket init error:', err);
                 badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span> حالت آفلاین';
@@ -976,6 +1004,19 @@
         window.fillWithBotsAndStart = () => {
             if (!socket || !roomCode) return;
             socket.emit('fill_bots', { code: roomCode });
+        };
+
+        window.refreshOpenRooms = () => {
+            if (socket && socket.connected) {
+                socket.emit('list_rooms');
+                showToast('لیست اتاق‌ها بروزرسانی شد');
+            }
+        };
+
+        window.joinRoomByCode = (code) => {
+            const input = document.getElementById('room-code-input');
+            if (input) input.value = String(code || '').trim();
+            window.joinOnlineRoom();
         };
 
         async function syncStateToCloud() {
