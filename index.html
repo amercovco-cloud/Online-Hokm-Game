@@ -377,19 +377,9 @@
                 </div>
             </div>
 
-            <div class="mt-4 bg-[#120204]/80 border border-[#d4af37]/40 rounded-2xl p-3">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold text-[#fbe69b]">اتاق‌های باز و در انتظار بازیکن</span>
-                    <button type="button" onclick="refreshOpenRooms()" class="text-[11px] text-[#00d2ff] font-bold active:scale-95">↻ بروزرسانی</button>
-                </div>
-                <div id="open-rooms-list" class="space-y-1.5 max-h-36 overflow-y-auto text-xs">
-                    <div class="text-white/50 text-center py-2">در حال بارگذاری اتاق‌ها...</div>
-                </div>
-            </div>
-
             <div class="mt-4 flex justify-between items-center text-[11px] text-white/65">
                 <span id="online-status-badge" class="flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-amber-400"></span> در حال بررسی اتصال...
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span> در حال اتصال به سرور...
                 </span>
                 <button onclick="toggleSound()" id="lobby-sound-btn" class="text-[#fbe69b]">🔊 صدا روشن</button>
             </div>
@@ -576,10 +566,9 @@
 
     <div id="toast-msg" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] bg-black/90 border border-[#d4af37] text-[#fbe69b] text-xs font-bold px-4 py-2 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, query, where, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script>
+        const SERVER_URL = "https://supreme-yodel-97rxp9w4557vfxxq4-3001.app.github.dev";
 
         const SUITS = ['S', 'H', 'D', 'C'];
         const SUIT_META = {
@@ -708,53 +697,92 @@
             } catch (e) {}
         }
 
-        let db = null, auth = null, currentUser = null;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'hokm-royal-app';
-
-        async function initFirebase() {
-            const badge = document.getElementById('online-status-badge');
-            try {
-                const firebaseConfig = {
-                    apiKey: "AIzaSyCFdfx_d9r6dUTYK4NWeS8aK_FY-ibqK44",
-                    authDomain: "online-hokm-game.firebaseapp.com",
-                    projectId: "online-hokm-game",
-                    storageBucket: "online-hokm-game.firebasestorage.app",
-                    messagingSenderId: "503458050639",
-                    appId: "1:503458050639:web:1dad0bcd26ffb2e9ae303a"
-                };
-                const app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
-                auth = getAuth(app);
-
-                // ★ فعال‌سازی ماندگاری محلی برای حفظ UID بین نشست‌ها
-                await setPersistence(auth, browserLocalPersistence);
-                await signInAnonymously(auth);
-                currentUser = auth.currentUser;
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> سرور آنلاین متصل شد`;
-                subscribeOpenRooms();
-                const urlRoom = new URLSearchParams(window.location.search).get('room');
-                if (urlRoom && /^\d{4}$/.test(urlRoom)) {
-                    const input = document.getElementById('room-code-input');
-                    if (input) input.value = urlRoom;
-                    showToast(`کد اتاق ${urlRoom} آماده ورود است`);
-                }
-            } catch (err) {
-                console.warn('Firebase fallback:', err);
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> حالت بازی سریع فعال`;
-            }
-        }
-        initFirebase();
-
+        let socket = null;
+        let mySeat = 0;
         let selectedAvatar = AVATARS[0];
         let targetScore = 7;
         let isOnlineMode = false;
         let roomCode = null;
-        let roomUnsub = null;
-        let mySeat = 0;
         let timerInterval = null;
         let timeLeft = 30;
         let isBusy = false;
         let gameState = null;
+
+        function initSocket() {
+            const badge = document.getElementById('online-status-badge');
+            try {
+                socket = io(SERVER_URL, {
+                    transports: ['websocket', 'polling'],
+                    reconnection: true
+                });
+
+                socket.on('connect', () => {
+                    badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> سرور آنلاین متصل شد';
+                });
+
+                socket.on('disconnect', () => {
+                    badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span> اتصال قطع شد';
+                });
+
+                socket.on('connect_error', () => {
+                    badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span> اتصال به سرور ناموفق';
+                });
+
+                socket.on('room_created', ({ code }) => {
+                    roomCode = code;
+                    mySeat = 0;
+                    isOnlineMode = true;
+                    document.getElementById('display-room-code').textContent = code;
+                    document.getElementById('hud-room-badge').textContent = `اتاق: ${code}`;
+                    document.getElementById('hud-room-badge').classList.remove('hidden');
+                    document.getElementById('lobby-screen').classList.add('hidden');
+                    document.getElementById('waiting-room-modal').classList.replace('hidden', 'flex');
+                });
+
+                socket.on('joined_room', ({ code, seat }) => {
+                    roomCode = code;
+                    mySeat = seat;
+                    isOnlineMode = true;
+                    document.getElementById('display-room-code').textContent = code;
+                    document.getElementById('hud-room-badge').textContent = `اتاق: ${code}`;
+                    document.getElementById('hud-room-badge').classList.remove('hidden');
+                    document.getElementById('lobby-screen').classList.add('hidden');
+                    document.getElementById('waiting-room-modal').classList.replace('hidden', 'flex');
+                });
+
+                socket.on('room_state', (room) => {
+                    if (room.code !== roomCode) return;
+                    const list = document.getElementById('waiting-players-list');
+                    list.innerHTML = '';
+                    (room.players || []).forEach((p, idx) => {
+                        const div = document.createElement('div');
+                        div.className = `p-3 rounded-2xl border ${p ? 'border-[#d4af37] bg-[#1a0408]' : 'border-dashed border-white/25 bg-black/30'} flex flex-col items-center`;
+                        div.innerHTML = p
+                            ? `<span class="text-2xl">${p.avatar}</span><span class="text-xs font-bold text-[#fbe69b] mt-1">${p.name}</span><span class="text-[10px] ${idx % 2 === 0 ? 'text-[#00d2ff]' : 'text-[#ff3355]'}">${idx % 2 === 0 ? 'تیم آبی' : 'تیم قرمز'}</span>`
+                            : `<span class="text-xl opacity-30">?</span><span class="text-[11px] text-white/40 mt-1">منتظر بازیکن...</span>`;
+                        list.appendChild(div);
+                    });
+                });
+
+                socket.on('game_state', (state) => {
+                    gameState = state;
+                    document.getElementById('waiting-room-modal').classList.replace('flex', 'hidden');
+                    document.getElementById('game-screen').classList.replace('hidden', 'flex');
+                    renderGame();
+                    if (gameState.phase !== 'dealing_stage_2' && !isBusy) {
+                        checkBotOrHokmAction();
+                    }
+                });
+
+                socket.on('error_msg', (msg) => {
+                    showToast(msg);
+                });
+            } catch (err) {
+                console.warn('Socket init error:', err);
+                badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span> حالت آفلاین';
+            }
+        }
+        initSocket();
 
         function toFaDigits(num) {
             return String(num).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -809,7 +837,6 @@
 
         window.exitToLobby = () => {
             clearInterval(timerInterval);
-            if (roomUnsub) { roomUnsub(); roomUnsub = null; }
             isOnlineMode = false;
             roomCode = null;
             document.getElementById('hokm-panel').classList.add('hidden');
@@ -890,42 +917,21 @@
             startNewRound();
         };
 
-        window.createOnlineRoom = async () => {
-            if (!db || !currentUser) {
-                showToast('سرور آنلاین در این محیط در دسترس نیست؛ لطفاً بازی سریع را امتحان کنید.');
+        window.createOnlineRoom = () => {
+            if (!socket || !socket.connected) {
+                showToast('اتصال به سرور برقرار نیست');
                 return;
             }
-            const code = String(Math.floor(1000 + Math.random() * 9000));
-            roomCode = code;
-            isOnlineMode = true;
-            mySeat = 0;
-            const players = [
-                { name: getPlayerName(), avatar: selectedAvatar, isBot: false, uid: currentUser.uid },
-                null, null, null
-            ];
-            try {
-                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'hokm_rooms', code);
-                await setDoc(roomRef, {
-                    code,
-                    hostUid: currentUser.uid,
-                    status: 'waiting',
-                    targetScore,
-                    players,
-                    gameState: null,
-                    updatedAt: Date.now()
-                });
-                subscribeToRoom(code);
-                document.getElementById('lobby-screen').classList.add('hidden');
-                document.getElementById('waiting-room-modal').classList.replace('hidden', 'flex');
-            } catch (e) {
-                console.error(e);
-                showToast('خطا در ساخت اتاق آنلاین!');
-            }
+            socket.emit('create_room', {
+                name: getPlayerName(),
+                avatar: selectedAvatar,
+                targetScore
+            });
         };
 
-        window.joinOnlineRoom = async () => {
-            if (!db || !currentUser) {
-                showToast('سرور آنلاین در این محیط در دسترس نیست.');
+        window.joinOnlineRoom = () => {
+            if (!socket || !socket.connected) {
+                showToast('اتصال به سرور برقرار نیست');
                 return;
             }
             const code = document.getElementById('room-code-input').value.trim();
@@ -933,173 +939,18 @@
                 showToast('لطفاً کد ۴ رقمی معتبر وارد کنید.');
                 return;
             }
-            try {
-                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'hokm_rooms', code);
-                const snap = await getDoc(roomRef);
-                if (!snap.exists()) {
-                    showToast('اتاقی با این کد پیدا نشد!');
-                    return;
-                }
-                const data = snap.data();
-
-                let seat = data.players.findIndex(p => p && p.uid === currentUser.uid);
-                if (seat !== -1) {
-                    roomCode = code;
-                    isOnlineMode = true;
-                    mySeat = seat;
-                    subscribeToRoom(code);
-                    document.getElementById('lobby-screen').classList.add('hidden');
-                    document.getElementById('waiting-room-modal').classList.replace('hidden', 'flex');
-                    return;
-                }
-
-                if (data.players.filter(Boolean).length >= 4) {
-                    showToast('این اتاق پر است!');
-                    return;
-                }
-
-                seat = data.players.findIndex(p => !p);
-                if (seat === -1) {
-                    showToast('این اتاق پر است!');
-                    return;
-                }
-
-                data.players[seat] = { name: getPlayerName(), avatar: selectedAvatar, isBot: false, uid: currentUser.uid };
-                const nextCount = data.players.filter(Boolean).length;
-                const isFull = nextCount >= 4;
-
-                await updateDoc(roomRef, {
-                    players: data.players,
-                    playerCount: nextCount,
-                    status: isFull ? 'full' : 'waiting',
-                    updatedAt: Date.now()
-                });
-
-                roomCode = code;
-                isOnlineMode = true;
-                mySeat = seat;
-                subscribeToRoom(code);
-                document.getElementById('lobby-screen').classList.add('hidden');
-                document.getElementById('waiting-room-modal').classList.replace('hidden', 'flex');
-
-                if (isFull) {
-                    await startOnlineGameFromFullRoom(code);
-                }
-            } catch (e) {
-                console.error(e);
-                showToast('خطا در ورود به اتاق!');
-            }
+            socket.emit('join_room', {
+                code,
+                name: getPlayerName(),
+                avatar: selectedAvatar
+            });
         };
 
-        async function startOnlineGameFromFullRoom(code) {
-            try {
-                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'hokm_rooms', code);
-                const snap = await getDoc(roomRef);
-                if (!snap.exists()) return;
-                const data = snap.data();
-                if (data.gameState) return;
-
-                const newGameState = {
-                    players: data.players,
-                    targetScore: data.targetScore || 7,
-                    scores: [0, 0],
-                    round: 1,
-                    hakem: Math.floor(Math.random() * 4),
-                    phase: 'hokm_select',
-                    hokm: null,
-                    deck: [],
-                    hands: [[], [], [], []],
-                    currentTrick: [],
-                    playedCards: [],
-                    voidSuits: [[], [], [], []],
-                    tricks: [0, 0],
-                    turn: 0,
-                    lastResult: null,
-                    dealStage: 1
-                };
-
-                const deck = createDeck();
-                newGameState.deck = deck;
-                for (let i = 0; i < 5; i++) {
-                    for (let s = 0; s < 4; s++) {
-                        const card = newGameState.deck.pop();
-                        if (card) newGameState.hands[s].push(card);
-                    }
-                }
-                for (let s = 0; s < 4; s++) {
-                    newGameState.hands[s] = sortCards(newGameState.hands[s], null);
-                }
-                newGameState.turn = newGameState.hakem;
-
-                await updateDoc(roomRef, {
-                    status: 'playing',
-                    gameState: JSON.stringify(newGameState),
-                    updatedAt: Date.now()
-                });
-
-                showToast('اتاق پر شد! بازی آغاز می‌شود...');
-            } catch (e) {
-                console.error('خطا در آغاز بازی:', e);
+        window.leaveRoom = () => {
+            if (socket && roomCode) {
+                socket.emit('leave_room', { code: roomCode });
             }
-        }
-
-        window.leaveRoom = () => exitToLobby();
-
-        let openRoomsUnsub = null;
-
-        function subscribeOpenRooms() {
-            if (!db || openRoomsUnsub) return;
-            try {
-                const roomsCol = collection(db, 'artifacts', appId, 'public', 'data', 'hokm_rooms');
-                const q = query(roomsCol, where('status', 'in', ['waiting', 'full']), limit(30));
-                openRoomsUnsub = onSnapshot(q, (snap) => {
-                    const listEl = document.getElementById('open-rooms-list');
-                    if (!listEl) return;
-                    const rooms = [];
-                    snap.forEach(d => {
-                        const data = d.data();
-                        const count = (data.players || []).filter(Boolean).length;
-                        if (count > 0 && count < 4 && !data.gameState) {
-                            rooms.push({ ...data, count });
-                        }
-                    });
-                    rooms.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-                    if (rooms.length === 0) {
-                        listEl.innerHTML = '<div class="text-white/50 text-center py-2">در حال حاضر اتاق تکمیل‌نشده‌ای نیست.</div>';
-                        return;
-                    }
-                    listEl.innerHTML = rooms.map(r => {
-                        const hostName = (r.players && r.players[0] && r.players[0].name) ? r.players[0].name : 'میزبان';
-                        return `
-                            <div class="flex items-center justify-between bg-[#1c0408] border border-[#d4af37]/30 rounded-xl px-2.5 py-2">
-                                <div class="flex flex-col leading-tight">
-                                    <span class="font-bold text-[#fbe69b]">اتاق ${r.code} <span class="text-white/60 font-normal">(${hostName})</span></span>
-                                    <span class="text-[10px] text-[#00d2ff]">${toFaDigits(r.count)}/۴ بازیکن • تا ${toFaDigits(r.targetScore || 7)} امتیاز</span>
-                                </div>
-                                <button type="button" onclick="joinRoomByCode('${r.code}')" class="bg-[#d4af37] text-[#2b0606] font-black px-3 py-1 rounded-lg text-[11px] active:scale-95">عضویت</button>
-                            </div>
-                        `;
-                    }).join('');
-                }, (err) => {
-                    console.warn('Open rooms error:', err);
-                    const listEl = document.getElementById('open-rooms-list');
-                    if (listEl) listEl.innerHTML = '<div class="text-white/50 text-center py-2">لیست اتاق‌ها در حالت آفلاین در دسترس نیست.</div>';
-                });
-            } catch (e) {
-                console.warn('Open rooms subscribe error:', e);
-            }
-        }
-
-        window.refreshOpenRooms = () => {
-            if (openRoomsUnsub) { openRoomsUnsub(); openRoomsUnsub = null; }
-            subscribeOpenRooms();
-            showToast('لیست اتاق‌ها بروزرسانی شد');
-        };
-
-        window.joinRoomByCode = (code) => {
-            const input = document.getElementById('room-code-input');
-            if (input) input.value = String(code || '').trim();
-            window.joinOnlineRoom();
+            exitToLobby();
         };
 
         window.shareInviteLink = async () => {
@@ -1122,77 +973,14 @@
             showToast('متن و لینک دعوت کپی شد!');
         };
 
-        window.fillWithBotsAndStart = async () => {
-            if (!db || !roomCode) return;
-            try {
-                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'hokm_rooms', roomCode);
-                const snap = await getDoc(roomRef);
-                if (!snap.exists()) return;
-                const data = snap.data();
-                for (let i = 0; i < 4; i++) {
-                    if (!data.players[i]) {
-                        data.players[i] = { name: BOT_NAMES[i], avatar: AVATARS[(i + 1) % AVATARS.length], isBot: true, uid: `bot${i}` };
-                    }
-                }
-                await updateDoc(roomRef, {
-                    players: data.players,
-                    playerCount: 4,
-                    status: 'full',
-                    updatedAt: Date.now()
-                });
-                await startOnlineGameFromFullRoom(roomCode);
-            } catch (e) {
-                console.error(e);
-                showToast('خطا در شروع بازی!');
-            }
+        window.fillWithBotsAndStart = () => {
+            if (!socket || !roomCode) return;
+            socket.emit('fill_bots', { code: roomCode });
         };
 
-        function subscribeToRoom(code) {
-            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'hokm_rooms', code);
-            if (roomUnsub) roomUnsub();
-            roomUnsub = onSnapshot(roomRef, (snap) => {
-                if (!snap.exists()) return;
-                const data = snap.data();
-                document.getElementById('display-room-code').textContent = code;
-                document.getElementById('hud-room-badge').textContent = `اتاق: ${code}`;
-                document.getElementById('hud-room-badge').classList.remove('hidden');
-
-                if (data.status === 'waiting' || data.status === 'full') {
-                    const list = document.getElementById('waiting-players-list');
-                    list.innerHTML = '';
-                    (data.players || []).forEach((p, idx) => {
-                        const div = document.createElement('div');
-                        div.className = `p-3 rounded-2xl border ${p ? 'border-[#d4af37] bg-[#1a0408]' : 'border-dashed border-white/25 bg-black/30'} flex flex-col items-center`;
-                        div.innerHTML = p
-                            ? `<span class="text-2xl">${p.avatar}</span><span class="text-xs font-bold text-[#fbe69b] mt-1">${p.name}</span><span class="text-[10px] ${idx % 2 === 0 ? 'text-[#00d2ff]' : 'text-[#ff3355]'}">${idx % 2 === 0 ? 'تیم آبی' : 'تیم قرمز'}</span>`
-                            : `<span class="text-xl opacity-30">?</span><span class="text-[11px] text-white/40 mt-1">منتظر بازیکن...</span>`;
-                        list.appendChild(div);
-                    });
-                    const startBtn = document.getElementById('host-start-btn');
-                    const isHost = currentUser && data.hostUid === currentUser.uid;
-                    const isFull = (data.players || []).filter(Boolean).length >= 4;
-                    startBtn.style.display = (isHost && isFull) ? 'block' : 'none';
-                    startBtn.textContent = isFull ? 'شروع بازی' : 'پر کردن جای خالی با ربات و شروع بازی';
-                } else if (data.status === 'playing' && data.gameState) {
-                    document.getElementById('waiting-room-modal').classList.replace('flex', 'hidden');
-                    document.getElementById('game-screen').classList.replace('hidden', 'flex');
-                    gameState = JSON.parse(data.gameState);
-                    renderGame();
-                    if (gameState.phase !== 'dealing_stage_2' && !isBusy) {
-                        checkBotOrHokmAction();
-                    }
-                }
-            }, (err) => console.error('Room snapshot error:', err));
-        }
-
         async function syncStateToCloud() {
-            if (!isOnlineMode || !db || !roomCode) return;
-            try {
-                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'hokm_rooms', roomCode);
-                await updateDoc(roomRef, { gameState: JSON.stringify(gameState), updatedAt: Date.now() });
-            } catch (e) {
-                console.error('Sync error:', e);
-            }
+            if (!isOnlineMode || !socket || !roomCode) return;
+            socket.emit('sync_state', { code: roomCode, gameState });
         }
 
         let lastCutSignature = '';
