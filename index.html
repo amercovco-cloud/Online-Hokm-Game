@@ -56,6 +56,11 @@
             background-image: radial-gradient(circle, rgba(0,0,0,0.68) 3px, rgba(255,255,255,0.05) 5px, transparent 8px);
             background-size: 64px 64px;
             pointer-events: none;
+            z-index: 0;
+        }
+        .velvet-table > * {
+            position: relative;
+            z-index: 1;
         }
 
         .luxury-bar {
@@ -396,7 +401,7 @@
         </div>
     </div>
 
-    <div id="waiting-room-modal" class="fixed inset-0 z-40 velvet-table hidden flex-col items-center justify-center p-5">
+    <div id="waiting-room-modal" class="fixed inset-0 z-40 hidden flex-col items-center justify-center p-5" style="background: radial-gradient(circle at 50% 40%, #0a3d2a 0%, #03150f 75%);">
         <div class="w-full max-w-sm bg-[#2b050b]/95 border-2 border-[#d4af37] rounded-3xl p-6 text-center shadow-2xl">
             <h2 class="text-xl font-black text-[#fbe69b] mb-1">اتاق بازی آنلاین</h2>
             <p class="text-xs text-white/70 mb-4">کد زیر را برای دوستانتان ارسال کنید</p>
@@ -606,6 +611,11 @@
 
         let soundEnabled = true;
         let audioCtx = null;
+        let myPlayerId = localStorage.getItem('hokm_player_id');
+        if (!myPlayerId) {
+            myPlayerId = 'p_' + Math.random().toString(36).slice(2, 10);
+            localStorage.setItem('hokm_player_id', myPlayerId);
+        }
 
         function playTone(freq = 420, duration = 0.08, type = 'triangle', gainVal = 0.08) {
             if (!soundEnabled) return;
@@ -805,6 +815,43 @@
                         </div>
                     `).join('');
                 });
+
+                socket.on('cutting_start', ({ cards, hakem }) => {
+                    document.getElementById('waiting-room-modal').classList.replace('flex', 'hidden');
+                    document.getElementById('game-screen').classList.replace('hidden', 'flex');
+                    document.getElementById('hud-room-badge').classList.add('hidden');
+
+                    const layer = document.getElementById('deal-layer');
+                    layer.innerHTML = '';
+
+                    cards.forEach((card, idx) => {
+                        setTimeout(() => {
+                            const slot = document.getElementById(`trick-slot-${idx}`);
+                            if (!slot) return;
+                            slot.innerHTML = `
+                                <div class="card-front ${SUIT_META[card.suit].color} trick-card" style="transform: rotate(0deg);">
+                                    ${buildCardInnerHTML(card, true)}
+                                </div>
+                            `;
+                            sfxDealCard(idx);
+                        }, idx * 350);
+                    });
+
+                    setTimeout(() => {
+                        showToast(hakem === mySeat ? '👑 شما حاکم شدید!' : 'حاکم مشخص شد');
+                        setTimeout(() => {
+                            for (let r = 0; r < 4; r++) {
+                                const slot = document.getElementById(`trick-slot-${r}`);
+                                if (slot) slot.innerHTML = '';
+                            }
+                            layer.innerHTML = '';
+                        }, 1200);
+                    }, 4 * 350 + 400);
+                });
+
+                socket.on('play_cut_sound', () => {
+                    triggerCutSoundOnly();
+                });
             } catch (err) {
                 console.warn('Socket init error:', err);
                 badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span> حالت آفلاین';
@@ -953,7 +1000,8 @@
             socket.emit('create_room', {
                 name: getPlayerName(),
                 avatar: selectedAvatar,
-                targetScore
+                targetScore,
+                playerId: myPlayerId
             });
         };
 
@@ -970,13 +1018,14 @@
             socket.emit('join_room', {
                 code,
                 name: getPlayerName(),
-                avatar: selectedAvatar
+                avatar: selectedAvatar,
+                playerId: myPlayerId
             });
         };
 
         window.leaveRoom = () => {
             if (socket && roomCode) {
-                socket.emit('leave_room', { code: roomCode });
+                socket.emit('leave_room', { code: roomCode, playerId: myPlayerId });
             }
             exitToLobby();
         };
@@ -1027,28 +1076,28 @@
         let lastCutSignature = '';
         let dealAnimationToken = 0;
 
-        function triggerCutEffect(playerName, card) {
+        function triggerCutSoundOnly() {
+            sfxCutSlam();
             const gameScreen = document.getElementById('game-screen');
             const flash = document.getElementById('cut-flash-overlay');
-            const banner = document.getElementById('cut-callout-banner');
-            const textEl = document.getElementById('cut-callout-text');
-            const playerEl = document.getElementById('cut-callout-player');
-
-            sfxCutSlam();
-
             if (gameScreen) {
                 gameScreen.classList.remove('cut-shake');
                 void gameScreen.offsetWidth;
                 gameScreen.classList.add('cut-shake');
                 setTimeout(() => gameScreen.classList.remove('cut-shake'), 520);
             }
-
             if (flash) {
                 flash.classList.remove('cut-flash-anim');
                 void flash.offsetWidth;
                 flash.classList.add('cut-flash-anim');
             }
+        }
 
+        function triggerCutEffect(playerName, card) {
+            triggerCutSoundOnly();
+            const banner = document.getElementById('cut-callout-banner');
+            const textEl = document.getElementById('cut-callout-text');
+            const playerEl = document.getElementById('cut-callout-player');
             if (banner && textEl && playerEl) {
                 const suitSym = card ? SUIT_META[card.suit].symbol : '⚡';
                 textEl.textContent = `برید! ${suitSym}`;
@@ -1098,9 +1147,7 @@
             if (showCutDeck) {
                 sfxDealCard(2);
                 const topHalf = document.getElementById('deal-top-half');
-                if (topHalf) {
-                    topHalf.classList.add('deck-cut-top');
-                }
+                if (topHalf) topHalf.classList.add('deck-cut-top');
                 await sleep(380);
                 if (token !== dealAnimationToken) return;
             }
@@ -1144,26 +1191,19 @@
                     await sleep(68);
                 }
 
-                if (pass < cardsPerSeat - 1) {
-                    await sleep(55);
-                }
+                if (pass < cardsPerSeat - 1) await sleep(55);
             }
 
             if (token !== dealAnimationToken) return;
-            if (typeof onBatchComplete === 'function') {
-                onBatchComplete();
-            }
+            if (typeof onBatchComplete === 'function') onBatchComplete();
 
             stack.style.opacity = '0';
             stack.style.transform = 'translate(-50%, -50%) scale(0.82)';
             await sleep(260);
             if (token === dealAnimationToken) {
                 layer.innerHTML = '';
-                if (typeof options.onComplete === 'function') {
-                    options.onComplete();
-                } else {
-                    renderGame();
-                }
+                if (typeof options.onComplete === 'function') options.onComplete();
+                else renderGame();
             }
         }
 
@@ -1328,6 +1368,9 @@
             if (isCutPlay) {
                 lastCutSignature = `${gameState.round}-${gameState.tricks[0]+gameState.tricks[1]}-${seat}-${card.id}`;
                 triggerCutEffect(gameState.players[seat].name, card);
+                if (isOnlineMode && socket) {
+                    socket.emit('cut_sound', { code: roomCode });
+                }
             } else {
                 sfxCardPlay();
             }
