@@ -727,6 +727,7 @@
         let timeLeft = 30;
         let isBusy = false;
         let gameState = null;
+        let firstDealInProgress = false;
 
         function initSocket() {
             const badge = document.getElementById('online-status-badge');
@@ -788,9 +789,25 @@
                     gameState = state;
                     document.getElementById('waiting-room-modal').classList.replace('flex', 'hidden');
                     document.getElementById('game-screen').classList.replace('hidden', 'flex');
-                    renderGame();
-                    if (gameState.phase !== 'dealing_stage_2' && !isBusy) {
-                        checkBotOrHokmAction();
+
+                    if (gameState.phase === 'hokm_select' && !firstDealInProgress && gameState.dealStage === 1) {
+                        firstDealInProgress = true;
+                        document.getElementById('hokm-panel').classList.add('hidden');
+                        renderGame();
+                        animateDealingSequence(5, {
+                            showCutDeck: true,
+                            onComplete: () => {
+                                firstDealInProgress = false;
+                                isBusy = false;
+                                renderGame();
+                                checkBotOrHokmAction();
+                            }
+                        });
+                    } else {
+                        renderGame();
+                        if (gameState.phase !== 'dealing_stage_2' && !isBusy) {
+                            checkBotOrHokmAction();
+                        }
                     }
                 });
 
@@ -816,7 +833,7 @@
                     `).join('');
                 });
 
-                socket.on('cutting_start', ({ cards, sequence, hakem }) => {
+                socket.on('cutting_start', ({ cards, hakem }) => {
                     document.getElementById('waiting-room-modal').classList.replace('flex', 'hidden');
                     document.getElementById('game-screen').classList.replace('hidden', 'flex');
                     document.getElementById('hud-room-badge').classList.add('hidden');
@@ -824,55 +841,29 @@
                     const layer = document.getElementById('deal-layer');
                     layer.innerHTML = '';
 
-                    if (sequence && sequence.length > 0) {
-                        sequence.forEach((item, idx) => {
-                            setTimeout(() => {
-                                const slot = document.getElementById(`trick-slot-${item.seat}`);
-                                if (!slot) return;
-                                slot.innerHTML = `
-                                    <div class="card-front ${SUIT_META[item.card.suit].color} trick-card" style="transform: rotate(0deg);">
-                                        ${buildCardInnerHTML(item.card, true)}
-                                    </div>
-                                `;
-                                sfxDealCard(idx);
-                            }, idx * 250);
-                        });
-
+                    cards.forEach((card, idx) => {
                         setTimeout(() => {
-                            showToast(hakem === mySeat ? '👑 شما حاکم شدید!' : 'حاکم مشخص شد');
-                            setTimeout(() => {
-                                for (let r = 0; r < 4; r++) {
-                                    const slot = document.getElementById(`trick-slot-${r}`);
-                                    if (slot) slot.innerHTML = '';
-                                }
-                                layer.innerHTML = '';
-                            }, 1200);
-                        }, sequence.length * 250 + 400);
-                    } else {
-                        cards.forEach((card, idx) => {
-                            setTimeout(() => {
-                                const slot = document.getElementById(`trick-slot-${idx}`);
-                                if (!slot) return;
-                                slot.innerHTML = `
-                                    <div class="card-front ${SUIT_META[card.suit].color} trick-card" style="transform: rotate(0deg);">
-                                        ${buildCardInnerHTML(card, true)}
-                                    </div>
-                                `;
-                                sfxDealCard(idx);
-                            }, idx * 350);
-                        });
+                            const slot = document.getElementById(`trick-slot-${idx}`);
+                            if (!slot) return;
+                            slot.innerHTML = `
+                                <div class="card-front ${SUIT_META[card.suit].color} trick-card" style="transform: rotate(0deg);">
+                                    ${buildCardInnerHTML(card, true)}
+                                </div>
+                            `;
+                            sfxDealCard(idx);
+                        }, idx * 350);
+                    });
 
+                    setTimeout(() => {
+                        showToast(hakem === mySeat ? '👑 شما حاکم شدید!' : 'حاکم مشخص شد');
                         setTimeout(() => {
-                            showToast(hakem === mySeat ? '👑 شما حاکم شدید!' : 'حاکم مشخص شد');
-                            setTimeout(() => {
-                                for (let r = 0; r < 4; r++) {
-                                    const slot = document.getElementById(`trick-slot-${r}`);
-                                    if (slot) slot.innerHTML = '';
-                                }
-                                layer.innerHTML = '';
-                            }, 1200);
-                        }, 4 * 350 + 400);
-                    }
+                            for (let r = 0; r < 4; r++) {
+                                const slot = document.getElementById(`trick-slot-${r}`);
+                                if (slot) slot.innerHTML = '';
+                            }
+                            layer.innerHTML = '';
+                        }, 1200);
+                    }, 4 * 350 + 400);
                 });
 
                 socket.on('play_cut_sound', () => {
